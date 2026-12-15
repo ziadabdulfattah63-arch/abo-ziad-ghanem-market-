@@ -92,7 +92,7 @@
         <div class="space-y-0.5">
           <div class="flex flex-wrap items-center gap-2">
             <span class="bg-amber-400 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-lg">إدارة المحل</span>
-            <span class="text-xs sm:text-sm font-black">سوبر ماركت أبو زياد غانم — الرمز الحالي: <span class="font-mono text-amber-300" id="quick-bar-pin-label">1234</span></span>
+            <span class="text-xs sm:text-sm font-black">سوبر ماركت أبو زياد غانم</span>
           </div>
           <p class="text-[11px] sm:text-xs text-slate-300">أضف وعدّل واحذف المنتجات، ارفع صور من هاتفك، راقب المخزون والحد الأقصى للزبون، وتابع المبيعات والأرباح والطلبات.</p>
         </div>
@@ -235,7 +235,7 @@
           <!-- تغيير رمز الدخول PIN -->
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
             <h3 class="text-base font-black text-slate-900">🔐 تغيير رمز دخول الإدارة (PIN)</h3>
-            <p class="text-xs text-slate-600">الرمز الحالي محفوظ على هذا المتصفح (الافتراضي: <span class="font-mono font-bold">1234</span>).</p>
+            <p class="text-xs text-slate-600">الرمز محفوظ على هذا الجهاز فقط. اختر رمزاً لا يعرفه غيرك.</p>
             <div class="flex flex-col sm:flex-row gap-2">
               <input type="password" id="new-admin-pin-input" maxlength="8" placeholder="الرمز الجديد (4 إلى 8 أرقام)" class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none focus:border-emerald-600" />
               <button type="button" onclick="saveNewAdminPin()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
@@ -261,49 +261,36 @@
           </div>
         </div>
 
-        <!-- إعدادات المزامنة السحابية JSONBin / REST -->
+        <!-- نشر الأصناف والأسعار للزبائن (GitHub) -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-black text-slate-900">☁️ المزامنة السحابية للأسعار والأصناف (JSONBin / REST)</h3>
-              <p class="text-xs text-slate-600">اربط Bin أو نقطة REST لتحديث الأسعار والمنتجات والمخزون بين أجهزتك والزبائن تلقائياً.</p>
-            </div>
-            <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer">
-              <input type="checkbox" id="cloud-sync-enabled-checkbox" class="w-4 h-4 accent-emerald-600" />
-              <span>تفعيل المزامنة السحابية</span>
-            </label>
+          <div>
+            <h3 class="text-base font-black text-slate-900">☁️ نشر الأصناف والأسعار للزبائن</h3>
+            <p class="text-xs text-slate-600">أي صنف تضيفه أو تعدّله أو تحذفه بيتنشر تلقائياً لكل الزبائن (بيظهر عندهم خلال دقيقة تقريباً). محتاج تحط مفتاح GitHub مرة واحدة على جهازك أنت بس.</p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">مزود المزامنة</label>
-              <select id="cloud-provider-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold">
-                <option value="jsonbin">JSONBin.io (Bin API)</option>
-                <option value="rest">نقطة REST مخصصة (GET / PUT)</option>
-              </select>
+              <label class="block text-xs font-bold text-slate-700 mb-1">مفتاح GitHub (Token)</label>
+              <input type="password" id="cloud-token-input" autocomplete="off" placeholder="github_pat_..." dir="ltr" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Bin ID أو رابط REST Endpoint</label>
-              <input type="text" id="cloud-endpoint-input" placeholder="مثال: 65f... أو https://..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">X-Master-Key / API Key (اختياري)</label>
-              <input type="password" id="cloud-apikey-input" placeholder="مفتاح الوصول السحابي" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">اسم الريبو (اختياري - بيتعرف تلقائي)</label>
+              <input type="text" id="cloud-repo-input" autocomplete="off" placeholder="owner/repo" dir="ltr" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono" />
             </div>
           </div>
 
           <div class="flex flex-wrap gap-2 pt-1">
             <button type="button" onclick="saveCloudSyncSettings()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-black cursor-pointer">
-              حفظ إعدادات المزامنة
+              حفظ المفتاح
             </button>
             <button type="button" onclick="pushCatalogToCloud()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
-              ⬆️ رفع الكتالوج الحالي للسحابة
+              ⬆️ نشر الأصناف الحالية للزبائن
             </button>
             <button type="button" onclick="pullCatalogFromCloud(true)" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
-              ⬇️ سحب أحدث كتالوج من السحابة
+              ⬇️ سحب آخر نسخة منشورة
             </button>
           </div>
-          <p id="cloud-sync-status-text" class="text-xs font-bold text-slate-500">الحالة: غير متصل بسحابة خارجية (يعمل بالكتالوج المدمج والحفظ المحلي).</p>
+          <p id="cloud-sync-status-text" class="text-xs font-bold text-slate-500">الحالة: لم يتم إدخال المفتاح بعد، الأصناف بتتحفظ على جهازك فقط.</p>
         </div>
       </div>
     </section>
@@ -336,7 +323,7 @@
       </div>
 
       <!-- أزرار الأقسام -->
-      <div id="category-pills-container" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="category-pills-container" class="flex flex-wrap gap-2 pb-1"></div>
     </section>
 
     <!-- قسم شحن الرصيد التفاعلي (يظهر عند اختيار 📱 شحن رصيد) -->
@@ -386,7 +373,7 @@
         <span id="products-count-label" class="text-xs font-bold text-slate-500"></span>
       </div>
 
-      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+      <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4"></div>
     </section>
   </main>
 
@@ -406,7 +393,7 @@
       </div>
       <div>
         <h3 class="text-xl font-black text-slate-900">دخول إدارة المحل</h3>
-        <p class="text-xs text-slate-500 mt-1">سوبر ماركت أبو زياد غانم (<span id="login-pin-hint" class="font-bold text-emerald-700">الرمز الافتراضي: 1234</span>)</p>
+        <p class="text-xs text-slate-500 mt-1">سوبر ماركت أبو زياد غانم</p>
       </div>
 
       <input type="password" id="admin-pin-code-input" maxlength="8" onkeydown="if(event.key==='Enter') submitAdminLogin()" placeholder="••••" class="w-full text-center tracking-widest text-2xl font-black bg-slate-50 border-2 border-slate-300 rounded-2xl py-3 focus:outline-none focus:border-emerald-600" />
@@ -420,9 +407,6 @@
         </button>
       </div>
 
-      <button type="button" onclick="fillAndLoginDefaultPin()" class="w-full text-xs font-extrabold text-emerald-700 hover:underline pt-1 cursor-pointer">
-        إدخال الرمز الافتراضي (1234) وفتح اللوحة مباشرة
-      </button>
     </div>
   </div>
 
@@ -622,7 +606,8 @@
         products: "abughanem_zeyad_products_v1",
         orders: "abughanem_zeyad_orders_v1",
         pin: "abughanem_zeyad_pin_v1",
-        cloudConfig: "abughanem_zeyad_cloud_v1"
+        cloudConfig: "abughanem_zeyad_cloud_v2",
+        pendingPush: "abughanem_zeyad_pending_push_v1"
       };
 
       const STORE_CATEGORIES = [
@@ -822,7 +807,13 @@
           updatedAt: new Date().toISOString(),
           categories: STORE_CATEGORIES.slice(),
           rechargeNetworks: ["فودافون", "أورنج", "اتصالات", "وي WE"],
-          products: state.products
+          // سعر التكلفة لا يُنشر للزبائن، والصور الافتراضية تُعاد بناؤها تلقائياً
+          products: state.products.map(function (p) {
+            const c = Object.assign({}, p);
+            delete c.costPrice;
+            if (typeof c.image === "string" && c.image.indexOf("data:image/svg+xml") === 0) c.image = "";
+            return c;
+          })
         };
       }
 
@@ -831,10 +822,8 @@
         orders: safeReadJson(STORAGE_KEYS.orders, []),
         adminPin: String(safeReadJson(STORAGE_KEYS.pin, DEFAULT_PIN) || DEFAULT_PIN),
         cloudConfig: Object.assign({
-          enabled: false,
-          provider: "jsonbin",
-          endpoint: "",
-          apiKey: ""
+          token: "",
+          repo: ""
         }, safeReadJson(STORAGE_KEYS.cloudConfig, {})),
         activeCategory: "الكل",
         cart: [],
@@ -908,14 +897,10 @@
         const countEl = document.getElementById("cart-count-badge");
         const subtotalEl = document.getElementById("cart-subtotal-header");
         const ordersBadgeEl = document.getElementById("my-orders-badge");
-        const pinLabelEl = document.getElementById("quick-bar-pin-label");
-        const pinHintEl = document.getElementById("login-pin-hint");
 
         if (countEl) countEl.textContent = String(getCartTotalCount());
         if (subtotalEl) subtotalEl.textContent = getCartSubtotal() + " ج.م";
         if (ordersBadgeEl) ordersBadgeEl.textContent = String(state.orders.length);
-        if (pinLabelEl) pinLabelEl.textContent = state.adminPin;
-        if (pinHintEl) pinHintEl.textContent = "الرمز الحالي: " + state.adminPin;
       }
 
       function renderCategoryPills() {
@@ -930,7 +915,7 @@
           btn.className = (active
             ? "bg-emerald-600 text-white shadow-sm"
             : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200") +
-            " px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer";
+            " px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer";
           btn.textContent = cat;
           btn.onclick = function () {
             state.activeCategory = cat;
@@ -1065,54 +1050,54 @@
           const outOfStock = prod.stock <= 0 || cap <= 0;
 
           const card = document.createElement("article");
-          card.className = "bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between";
+          card.className = "bg-white border border-slate-200 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between h-full";
 
           const fallbackImg = getDefaultImageForCategory(prod.category, prod.name);
 
           card.innerHTML = `
             <div>
-              <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+              <div class="relative aspect-square sm:aspect-[4/3] bg-slate-100 overflow-hidden">
                 <img src="${prod.image || fallbackImg}" alt="${prod.name}" onerror="this.onerror=null;this.src='${fallbackImg}';" class="w-full h-full object-cover" />
-                <span class="absolute top-3 right-3 bg-white/90 backdrop-blur text-slate-800 text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-slate-200">
+                <span class="hidden sm:inline-block absolute top-2.5 right-2.5 bg-white/90 backdrop-blur text-slate-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-200">
                   ${prod.category}
                 </span>
-                <span class="absolute top-3 left-3 ${prod.stock > 0 ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"} text-[11px] font-black px-2.5 py-1 rounded-full">
-                  ${prod.stock > 0 ? ("متوفر: " + prod.stock) : "نفد المخزون"}
+                <span class="absolute top-2 left-2 ${prod.stock > 0 ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"} text-[10px] font-black px-2 py-0.5 rounded-full">
+                  ${prod.stock > 0 ? ("متوفر: " + prod.stock) : "نفد"}
                 </span>
               </div>
 
-              <div class="p-4 space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <h4 class="text-base font-black text-slate-900 leading-snug">${prod.name}</h4>
-                  <span class="text-lg font-black text-emerald-700 shrink-0">${prod.price} ج.م</span>
+              <div class="p-2.5 sm:p-4 space-y-1.5">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-1">
+                  <h4 class="text-xs sm:text-base font-black text-slate-900 leading-snug line-clamp-2">${prod.name}</h4>
+                  <span class="text-sm sm:text-lg font-black text-emerald-700 shrink-0">${prod.price} ج.م</span>
                 </div>
 
-                <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${prod.description || ""}</p>
+                <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed line-clamp-2">${prod.description || ""}</p>
 
-                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 pt-1">
-                  <span>أقصى طلب للزبون: <strong class="text-slate-800">${prod.maxOrderQty}</strong></span>
-                  <span class="font-mono">باركود: ${prod.barcode || "-"}</span>
+                <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] font-bold text-slate-500 pt-0.5">
+                  <span>حد الطلب: <strong class="text-slate-800">${prod.maxOrderQty}</strong></span>
+                  <span class="font-mono truncate max-w-[95px]">${prod.barcode || "-"}</span>
                 </div>
               </div>
             </div>
 
-            <div class="px-4 pb-4 pt-1">
+            <div class="px-2.5 sm:px-4 pb-2.5 sm:pb-4 pt-1">
               ${outOfStock ? `
-                <button type="button" disabled class="w-full bg-slate-200 text-slate-500 py-2.5 rounded-2xl text-xs font-black cursor-not-allowed">
-                  غير متاح حالياً
+                <button type="button" disabled class="w-full bg-slate-200 text-slate-500 py-2 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-black cursor-not-allowed">
+                  غير متاح
                 </button>
               ` : currentCartQty > 0 ? `
-                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl p-1.5">
-                  <button type="button" onclick="changeCartItemQty('${prod.id}', -1)" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-slate-900 font-black text-base shadow-2xs cursor-pointer">-</button>
-                  <div class="text-center">
-                    <span class="text-xs font-black text-emerald-900 block">في السلة: ${currentCartQty}</span>
-                    <span class="text-[10px] font-bold text-emerald-700">الحد الأقصى: ${cap}</span>
+                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl sm:rounded-2xl p-1">
+                  <button type="button" onclick="changeCartItemQty('${prod.id}', -1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white hover:bg-rose-50 text-slate-900 font-black text-sm shadow-2xs cursor-pointer">-</button>
+                  <div class="text-center leading-none">
+                    <span class="text-[11px] sm:text-xs font-black text-emerald-900 block">${currentCartQty}</span>
+                    <span class="text-[9px] font-bold text-emerald-700">حد ${cap}</span>
                   </div>
-                  <button type="button" onclick="changeCartItemQty('${prod.id}', 1)" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-2xs cursor-pointer">+</button>
+                  <button type="button" onclick="changeCartItemQty('${prod.id}', 1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-2xs cursor-pointer">+</button>
                 </div>
               ` : `
-                <button type="button" onclick="addProductToCart('${prod.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-2xl text-xs sm:text-sm font-black shadow-2xs transition active:scale-95 cursor-pointer">
-                  + أضف إلى السلة
+                <button type="button" onclick="addProductToCart('${prod.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 sm:py-2.5 rounded-xl sm:rounded-2xl text-[11px] sm:text-sm font-black shadow-2xs transition active:scale-95 cursor-pointer">
+                  + أضف للسلة
                 </button>
               `}
             </div>
@@ -1611,14 +1596,8 @@
           revealAdminSection(state.pendingAdminTab);
           showToast("تم فتح لوحة إدارة سوبر ماركت أبو زياد غانم ✅", "success");
         } else {
-          showToast("رمز الدخول غير صحيح! الرمز الحالي: " + state.adminPin, "error");
+          showToast("رمز الدخول غير صحيح", "error");
         }
-      };
-
-      window.fillAndLoginDefaultPin = function () {
-        const input = document.getElementById("admin-pin-code-input");
-        if (input) input.value = state.adminPin;
-        window.submitAdminLogin();
       };
 
       window.logoutAdminSession = function () {
@@ -1703,7 +1682,7 @@
           const img = new Image();
           img.onload = function () {
             try {
-              const maxSide = 640;
+              const maxSide = 480;
               let w = img.width;
               let h = img.height;
               if (w > maxSide || h > maxSide) {
@@ -1827,6 +1806,7 @@
         }
 
         persistProducts();
+        autoPushCatalog();
         renderStoreGrid();
         renderAdminProductsTable();
         renderSalesReport();
@@ -1840,6 +1820,7 @@
         const removedName = state.products[idx].name;
         state.products.splice(idx, 1);
         persistProducts();
+        autoPushCatalog();
         renderStoreGrid();
         renderAdminProductsTable();
         renderSalesReport();
@@ -1851,6 +1832,7 @@
           return Object.assign({}, item);
         });
         persistProducts();
+        autoPushCatalog();
         renderStoreGrid();
         renderAdminProductsTable();
         renderSalesReport();
@@ -2043,125 +2025,163 @@
         showToast("تم تحديث رمز دخول الإدارة بنجاح ✅", "success");
       };
 
-      // --- المزامنة السحابية JSONBin / REST ---
-      function loadCloudFormFromState() {
-        const cb = document.getElementById("cloud-sync-enabled-checkbox");
-        const prov = document.getElementById("cloud-provider-select");
-        const ep = document.getElementById("cloud-endpoint-input");
-        const key = document.getElementById("cloud-apikey-input");
+      // --- نشر الأصناف للزبائن عبر ملف catalog.json في نفس الريبو ---
+      const CATALOG_FILE = "catalog.json";
+      let pushTimer = null;
+      let pushChain = Promise.resolve();
 
-        if (cb) cb.checked = Boolean(state.cloudConfig.enabled);
-        if (prov) prov.value = state.cloudConfig.provider || "jsonbin";
-        if (ep) ep.value = state.cloudConfig.endpoint || "";
-        if (key) key.value = state.cloudConfig.apiKey || "";
+      function getRepoInfo() {
+        const manual = (state.cloudConfig.repo || "").trim().replace(/^\/+|\/+$/g, "");
+        if (/^[^\/\s]+\/[^\/\s]+$/.test(manual)) {
+          const p = manual.split("/");
+          return { owner: p[0], repo: p[1] };
+        }
+        const m = window.location.hostname.match(/^([^.]+)\.github\.io$/i);
+        if (!m) return null;
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        const first = parts[0] || "";
+        const repo = (!first || /\.html?$/i.test(first)) ? window.location.hostname : first;
+        return { owner: m[1], repo: repo };
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        }
+        return btoa(bin);
+      }
+
+      function setCloudStatus(text) {
+        const el = document.getElementById("cloud-sync-status-text");
+        if (el) el.textContent = text;
+      }
+
+      function loadCloudFormFromState() {
+        const tk = document.getElementById("cloud-token-input");
+        const rp = document.getElementById("cloud-repo-input");
+        if (tk) tk.value = state.cloudConfig.token || "";
+        if (rp) rp.value = state.cloudConfig.repo || "";
+        if (state.cloudConfig.token) {
+          setCloudStatus("الحالة: المفتاح محفوظ، أي تعديل هتعمله بيتنشر للزبائن تلقائياً.");
+        }
       }
 
       window.saveCloudSyncSettings = function () {
-        const cb = document.getElementById("cloud-sync-enabled-checkbox");
-        const prov = document.getElementById("cloud-provider-select");
-        const ep = document.getElementById("cloud-endpoint-input");
-        const key = document.getElementById("cloud-apikey-input");
-
+        const tk = document.getElementById("cloud-token-input");
+        const rp = document.getElementById("cloud-repo-input");
         state.cloudConfig = {
-          enabled: Boolean(cb && cb.checked),
-          provider: prov ? prov.value : "jsonbin",
-          endpoint: ep ? ep.value.trim() : "",
-          apiKey: key ? key.value.trim() : ""
+          token: tk ? tk.value.trim() : "",
+          repo: rp ? rp.value.trim() : ""
         };
         persistCloudConfig();
-        showToast("تم حفظ إعدادات المزامنة السحابية ✅", "success");
+        loadCloudFormFromState();
+        showToast("تم حفظ المفتاح على جهازك ✅", "success");
       };
 
-      function resolveCloudUrl() {
-        const raw = (state.cloudConfig.endpoint || "").trim();
-        if (!raw) return "";
-        if (state.cloudConfig.provider === "jsonbin" && !/^https?:\/\//i.test(raw)) {
-          return "https://api.jsonbin.io/v3/b/" + encodeURIComponent(raw);
-        }
-        return raw;
+      function githubPutCatalog(attempt) {
+        const info = getRepoInfo();
+        if (!info) return Promise.reject(new Error("no-repo"));
+        const api = "https://api.github.com/repos/" + info.owner + "/" + info.repo + "/contents/" + CATALOG_FILE;
+        const auth = {
+          "Authorization": "Bearer " + state.cloudConfig.token,
+          "Accept": "application/vnd.github+json"
+        };
+
+        return fetch(api + "?t=" + Date.now(), { headers: auth, cache: "no-store" })
+          .then(function (res) {
+            if (res.status === 404) return null;
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (file) {
+            const body = {
+              message: "تحديث الأصناف والأسعار",
+              content: utf8ToBase64(JSON.stringify(buildCatalogPayload()))
+            };
+            if (file && file.sha) body.sha = file.sha;
+            return fetch(api, {
+              method: "PUT",
+              headers: Object.assign({ "Content-Type": "application/json" }, auth),
+              body: JSON.stringify(body)
+            });
+          })
+          .then(function (res) {
+            if ((res.status === 409 || res.status === 422) && attempt < 2) {
+              return githubPutCatalog(attempt + 1);
+            }
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          });
       }
 
       window.pushCatalogToCloud = function () {
-        const url = resolveCloudUrl();
-        if (!url) {
-          showToast("أدخل Bin ID أو رابط REST أولاً", "error");
-          return;
+        if (!state.cloudConfig.token) {
+          showToast("حط مفتاح GitHub في الإعدادات الأول", "error");
+          return Promise.resolve();
         }
-
-        const headers = { "Content-Type": "application/json" };
-        if (state.cloudConfig.apiKey) {
-          if (state.cloudConfig.provider === "jsonbin") {
-            headers["X-Master-Key"] = state.cloudConfig.apiKey;
-          } else {
-            headers["Authorization"] = "Bearer " + state.cloudConfig.apiKey;
-          }
+        if (!getRepoInfo()) {
+          showToast("اكتب اسم الريبو بالشكل owner/repo", "error");
+          return Promise.resolve();
         }
-
-        const bodyObj = state.cloudConfig.provider === "jsonbin"
-          ? { catalog: buildCatalogPayload() }
-          : buildCatalogPayload();
-
-        const method = state.cloudConfig.provider === "jsonbin" ? "PUT" : "PUT";
-        const statusEl = document.getElementById("cloud-sync-status-text");
-        if (statusEl) statusEl.textContent = "جاري رفع الكتالوج إلى السحابة...";
-
-        fetch(url, {
-          method: method,
-          headers: headers,
-          body: JSON.stringify(bodyObj)
-        }).then(function (res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.json();
+        setCloudStatus("جاري نشر الأصناف للزبائن...");
+        pushChain = pushChain.then(function () {
+          return githubPutCatalog(1);
         }).then(function () {
-          if (statusEl) statusEl.textContent = "آخر رفع للسحابة تم بنجاح: " + new Date().toLocaleTimeString("ar-EG");
-          showToast("تم رفع الكتالوج إلى السحابة بنجاح ✅", "success");
-        }).catch(function () {
-          if (statusEl) statusEl.textContent = "تعذر الرفع للسحابة؛ تحقق من الرابط أو المفتاح.";
-          showToast("تعذر رفع الكتالوج للسحابة", "error");
+          safeWriteJson(STORAGE_KEYS.pendingPush, false);
+          setCloudStatus("تم النشر بنجاح: " + new Date().toLocaleTimeString("ar-EG") + " (يظهر للزبائن خلال دقيقة تقريباً)");
+          showToast("تم نشر الأصناف للزبائن ✅", "success");
+        }).catch(function (err) {
+          const msg = String(err && err.message || "");
+          setCloudStatus("تعذر النشر (" + msg + "). تأكد من المفتاح وصلاحية Contents: Read and write.");
+          showToast("تعذر نشر الأصناف للزبائن، راجع المفتاح في الإعدادات", "error");
         });
+        return pushChain;
       };
 
-      window.pullCatalogFromCloud = function (showFeedback) {
-        const url = resolveCloudUrl();
-        if (!url) {
-          if (showFeedback) showToast("أدخل Bin ID أو رابط REST أولاً", "error");
+      // نشر تلقائي بعد أي تعديل من الإدارة
+      function autoPushCatalog() {
+        if (!state.cloudConfig.token) {
+          showToast("الصنف اتحفظ على جهازك بس. حط مفتاح GitHub من الإعدادات عشان يظهر للزبائن", "info");
           return;
         }
+        safeWriteJson(STORAGE_KEYS.pendingPush, true);
+        if (pushTimer) clearTimeout(pushTimer);
+        pushTimer = setTimeout(function () { window.pushCatalogToCloud(); }, 1200);
+      }
 
-        const headers = {};
-        if (state.cloudConfig.apiKey) {
-          if (state.cloudConfig.provider === "jsonbin") {
-            headers["X-Master-Key"] = state.cloudConfig.apiKey;
-          } else {
-            headers["Authorization"] = "Bearer " + state.cloudConfig.apiKey;
-          }
-        }
-
-        const fetchUrl = state.cloudConfig.provider === "jsonbin" && !url.endsWith("/latest")
-          ? url + "/latest"
-          : url;
-
-        const statusEl = document.getElementById("cloud-sync-status-text");
-
-        fetch(fetchUrl, { headers: headers })
+      window.pullCatalogFromCloud = function (showFeedback) {
+        fetch(CATALOG_FILE + "?t=" + Date.now(), { cache: "no-store" })
           .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.json();
           })
           .then(function (data) {
-            const payload = (data && data.record && data.record.catalog) || (data && data.catalog) || (data && data.record) || data;
-            if (payload && Array.isArray(payload.products)) {
-              state.products = normalizeProductsList(payload.products);
-              persistProducts();
-              renderStoreGrid();
-              renderAdminProductsTable();
-              renderSalesReport();
-              if (statusEl) statusEl.textContent = "تمت المزامنة وسحب الكتالوج بنجاح: " + new Date().toLocaleTimeString("ar-EG");
-              if (showFeedback) showToast("تم تحديث الأسعار والمنتجات من السحابة ✅", "success");
+            const payload = (data && data.catalog) || data;
+            if (!payload || !Array.isArray(payload.products)) throw new Error("bad-data");
+
+            const costMap = {};
+            state.products.forEach(function (p) { costMap[p.id] = Number(p.costPrice) || 0; });
+
+            if (payload.products.length === 0) {
+              state.products = [];
+            } else {
+              state.products = normalizeProductsList(payload.products.map(function (p) {
+                return Object.assign({}, p, {
+                  costPrice: p.costPrice != null ? p.costPrice : (costMap[p.id] || 0)
+                });
+              }));
             }
+            persistProducts();
+            renderStoreGrid();
+            renderAdminProductsTable();
+            renderSalesReport();
+            setCloudStatus("تم سحب آخر نسخة: " + new Date().toLocaleTimeString("ar-EG"));
+            if (showFeedback) showToast("تم تحديث الأصناف والأسعار ✅", "success");
           })
           .catch(function () {
-            if (showFeedback) showToast("تعذر سحب الكتالوج من السحابة", "error");
+            if (showFeedback) showToast("لسه مفيش أصناف منشورة، انشر الأصناف الأول من جهاز الإدارة", "error");
           });
       };
 
@@ -2313,9 +2333,18 @@
       renderAdminOrdersList();
       loadCloudFormFromState();
 
-      if (state.cloudConfig.enabled && state.cloudConfig.endpoint) {
-        pullCatalogFromCloud(false);
+      // الزبون دايماً يسحب آخر أصناف منشورة. جهاز الإدارة لو فيه تعديل لسه ما اتنشرش بينشره الأول.
+      if (state.cloudConfig.token && safeReadJson(STORAGE_KEYS.pendingPush, false)) {
+        window.pushCatalogToCloud();
+      } else {
+        window.pullCatalogFromCloud(false);
       }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden || state.isAdminLoggedIn) return;
+        if (safeReadJson(STORAGE_KEYS.pendingPush, false)) return;
+        window.pullCatalogFromCloud(false);
+      });
     })();
   </script>
 </body>
