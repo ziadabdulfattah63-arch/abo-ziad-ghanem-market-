@@ -301,7 +301,7 @@
         <span class="inline-block bg-white/15 text-emerald-50 text-xs font-extrabold px-3 py-1 rounded-full">
           سوبر ماركت أبو زياد غانم • طلبات سريعة وواتساب مباشر 01558251930
         </span>
-        <h2 class="text-2xl sm:text-3xl font-black leading-snug">كل احتياجاتك اليومية والجيلي والمارشميلو وشحن الرصيد بسهولة</h2>
+        <h2 class="text-2xl sm:text-3xl font-black leading-snug">كل احتياجاتك اليومية والجيلي والمارشميلو بسهولة</h2>
         <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
           تصفح المنتجات، اقرأ تفسير كل منتج، أضف الكميات المسموحة إلى السلة، وأرسل فاتورتك بالدفع عند الاستلام إلى واتساب <span dir="ltr" class="font-mono font-bold">01558251930</span> مع إمكانية إلغاء الطلب من «طلباتي».
         </p>
@@ -324,46 +324,6 @@
 
       <!-- أزرار الأقسام -->
       <div id="category-pills-container" class="flex flex-wrap gap-2 pb-1"></div>
-    </section>
-
-    <!-- قسم شحن الرصيد التفاعلي (يظهر عند اختيار 📱 شحن رصيد) -->
-    <section id="recharge-section" class="hidden bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <h3 class="text-lg sm:text-xl font-black text-slate-900">📱 شحن رصيد فوري لجميع الشبكات</h3>
-          <p class="text-xs text-slate-500">اختر الشبكة، أدخل رقم الموبايل، وحدد قيمة الشحن لإضافتها إلى السلة وإرسالها عبر الواتساب</p>
-        </div>
-        <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 rounded-full">الدفع عند الاستلام</span>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">اختر الشبكة</label>
-          <div id="recharge-networks-group" class="grid grid-cols-2 gap-2"></div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">رقم الموبايل المراد شحنه</label>
-          <input type="tel" id="recharge-phone-input" dir="ltr" maxlength="15" placeholder="010xxxxxxxx" class="w-full text-right bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-emerald-600" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">قيمة الرصيد (ج.م)</label>
-          <div class="flex flex-wrap gap-1.5 mb-2">
-            <button type="button" onclick="setRechargeAmount(10)" class="bg-slate-100 hover:bg-emerald-100 text-slate-800 px-3 py-1 rounded-lg text-xs font-extrabold cursor-pointer">10</button>
-            <button type="button" onclick="setRechargeAmount(20)" class="bg-slate-100 hover:bg-emerald-100 text-slate-800 px-3 py-1 rounded-lg text-xs font-extrabold cursor-pointer">20</button>
-            <button type="button" onclick="setRechargeAmount(50)" class="bg-slate-100 hover:bg-emerald-100 text-slate-800 px-3 py-1 rounded-lg text-xs font-extrabold cursor-pointer">50</button>
-            <button type="button" onclick="setRechargeAmount(100)" class="bg-slate-100 hover:bg-emerald-100 text-slate-800 px-3 py-1 rounded-lg text-xs font-extrabold cursor-pointer">100</button>
-          </div>
-          <input type="number" id="recharge-amount-input" min="5" max="5000" value="20" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-sm font-black focus:outline-none focus:border-emerald-600" />
-        </div>
-      </div>
-
-      <div class="flex justify-end">
-        <button type="button" onclick="addRechargeToCart()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-2xl text-xs sm:text-sm font-black shadow-sm transition cursor-pointer">
-          + إضافة طلب شحن الرصيد إلى السلة
-        </button>
-      </div>
     </section>
 
     <!-- شبكة عرض المنتجات -->
@@ -496,7 +456,7 @@
               <button type="button" onclick="applyPresetIconImage('🍬', 'جيلي ومارشميلو')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">🍬</button>
             </div>
           </div>
-          <input type="file" id="edit-prod-img-file" accept="image/*" capture="environment" class="hidden" onchange="handlePhoneImageUpload(event)" />
+          <input type="file" id="edit-prod-img-file" accept="image/*" class="hidden" onchange="handlePhoneImageUpload(event)" />
           <div class="flex items-center gap-3">
             <img id="edit-prod-img-preview" src="" alt="معاينة المنتج" class="w-16 h-16 rounded-xl object-cover border border-slate-300 bg-white shrink-0" />
             <p id="edit-prod-img-status" class="text-xs text-slate-600 font-semibold">يتم ضغط صور الهاتف تلقائياً لتوفير المساحة وسرعة التحميل.</p>
@@ -561,7 +521,7 @@
 
         <div class="space-y-2">
           <input type="text" id="checkout-name" placeholder="اسم الزبون بالكامل *" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold focus:outline-none focus:border-emerald-600" />
-          <input type="tel" id="checkout-phone" dir="ltr" placeholder="رقم هاتف الزبون (اختياري)" class="w-full text-right bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono font-bold focus:outline-none focus:border-emerald-600" />
+          <input type="tel" id="checkout-phone" dir="ltr" placeholder="رقم هاتف الزبون (إجباري) مثال: 01012345678" class="w-full text-right bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono font-bold focus:outline-none focus:border-emerald-600" />
           <input type="text" id="checkout-address" placeholder="عنوان الزبون بالتفصيل *" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold focus:outline-none focus:border-emerald-600" />
         </div>
 
@@ -600,12 +560,12 @@
 
       const WHATSAPP_NUMBER = "201558251930";
       const NTFY_TOPIC = "aboghanem_orders_01558251930";
-      const DEFAULT_PIN = "1234";
+      const DEFAULT_PIN = "19301931";
 
       const STORAGE_KEYS = {
         products: "abughanem_zeyad_products_v1",
         orders: "abughanem_zeyad_orders_v1",
-        pin: "abughanem_zeyad_pin_v1",
+        pin: "abughanem_zeyad_pin_v2",
         cloudConfig: "abughanem_zeyad_cloud_v2",
         pendingPush: "abughanem_zeyad_pending_push_v1"
       };
@@ -614,8 +574,7 @@
         "الكل",
         "البقالة الأساسية",
         "الألبان والمشروبات",
-        "🍬 جيلي ومارشميلو",
-        "📱 شحن رصيد"
+        "🍬 جيلي ومارشميلو"
       ];
 
       function createSvgDataImage(title, badgeText, bgHex, fgHex) {
@@ -1194,7 +1153,7 @@
           linesContainer.innerHTML = `
             <div class="text-center py-8 space-y-2">
               <p class="text-base font-black text-slate-800">السلة فارغة حالياً</p>
-              <p class="text-xs text-slate-500">أضف منتجات أو طلب شحن رصيد للبدء في إرسال طلبك.</p>
+              <p class="text-xs text-slate-500">أضف منتجات للبدء في إرسال طلبك.</p>
             </div>
           `;
           if (summaryForm) summaryForm.classList.add("hidden");
@@ -1336,13 +1295,22 @@
         const addressInput = document.getElementById("checkout-address");
 
         const customerName = (nameInput ? nameInput.value : "").trim();
-        const customerPhone = (phoneInput ? phoneInput.value : "").trim();
+        let customerPhone = (phoneInput ? phoneInput.value : "").trim();
         const customerAddress = (addressInput ? addressInput.value : "").trim();
 
         if (!customerName) {
           showToast("من فضلك أدخل اسم الزبون", "error");
           return;
         }
+        const phoneDigits = customerPhone
+          .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+          .replace(/\D/g, "");
+        if (phoneDigits.length < 10 || phoneDigits.length > 13) {
+          showToast("من فضلك أدخل رقم هاتف صحيح (مثال: 01012345678)", "error");
+          if (phoneInput) phoneInput.focus();
+          return;
+        }
+        customerPhone = phoneDigits;
         if (!customerAddress) {
           showToast("من فضلك أدخل عنوان الزبون", "error");
           return;
@@ -1435,7 +1403,7 @@
           "الموبايل: " + (customerPhone || "غير مسجل") + "\n" +
           "العنوان: " + customerAddress + "\n" +
           "طريقة الدفع: " + paymentInfo.label + "\n\n" +
-          "*الأصناف وطلبات الشحن:*\n" + linesText + "\n\n" +
+          "*الأصناف:*\n" + linesText + "\n\n" +
           "*الإجمالي: " + totalAmount + " ج.م*";
 
         showToast("تم تسجيل الطلب " + orderNumber + " واسترجاع/تحديث المخزون ✅", "success");
@@ -1566,6 +1534,11 @@
         renderSalesReport();
         renderAdminOrdersList();
         loadCloudFormFromState();
+
+        if (dash && dash.scrollIntoView) {
+          dash.style.scrollMarginTop = "110px";
+          setTimeout(function () { dash.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+        }
       }
 
       window.openAdminLoginOrDashboard = function (tabName) {
