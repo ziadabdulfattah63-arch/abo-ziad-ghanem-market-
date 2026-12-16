@@ -214,6 +214,27 @@
           </div>
         </div>
 
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-violet-50 border border-violet-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-violet-800">عدد الأصناف</p>
+            <p id="acc-products-count" class="text-2xl font-black text-violet-950 mt-1">0</p>
+            <p id="acc-out-of-stock" class="text-[11px] font-bold text-violet-700 mt-0.5"></p>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-sky-800">إجمالي القطع في المخزن</p>
+            <p id="acc-stock-units" class="text-2xl font-black text-sky-950 mt-1">0</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-slate-600">قيمة المخزن (بسعر التكلفة)</p>
+            <p id="acc-stock-cost-value" class="text-xl font-black text-slate-900 mt-1">0 ج.م</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-emerald-800">قيمة المخزن (بسعر البيع)</p>
+            <p id="acc-stock-sell-value" class="text-xl font-black text-emerald-950 mt-1">0 ج.م</p>
+            <p id="acc-stock-expected-profit" class="text-[11px] font-bold text-emerald-700 mt-0.5"></p>
+          </div>
+        </div>
+
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
           <h3 class="text-base font-black text-slate-900">🏆 الأصناف الأكثر ربحية</h3>
           <div id="top-profitable-items-list" class="space-y-2"></div>
@@ -289,7 +310,11 @@
             <button type="button" onclick="pullCatalogFromCloud(true)" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
               ⬇️ سحب آخر نسخة منشورة
             </button>
+            <button type="button" onclick="pollIncomingOrders(true)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+              📥 جلب الطلبات الجديدة الآن
+            </button>
           </div>
+          <p id="order-recv-status-text" class="text-xs font-bold text-slate-500">استقبال الطلبات التلقائي: هيتفعّل أول ما تدخل الإدارة.</p>
           <p id="cloud-sync-status-text" class="text-xs font-bold text-slate-500">الحالة: لم يتم إدخال المفتاح بعد، الأصناف بتتحفظ على جهازك فقط.</p>
         </div>
       </div>
@@ -560,6 +585,7 @@
 
       const WHATSAPP_NUMBER = "201558251930";
       const NTFY_TOPIC = "aboghanem_orders_01558251930";
+      const NTFY_DATA_TOPIC = "aboghanem_data_7f3k9q2xv8m4_01558251930";
       const DEFAULT_PIN = "19301931";
 
       const STORAGE_KEYS = {
@@ -567,7 +593,10 @@
         orders: "abughanem_zeyad_orders_v1",
         pin: "abughanem_zeyad_pin_v2",
         cloudConfig: "abughanem_zeyad_cloud_v2",
-        pendingPush: "abughanem_zeyad_pending_push_v1"
+        pendingPush: "abughanem_zeyad_pending_push_v1",
+        orderPub: "abughanem_zeyad_orderpub_v1",
+        orderPriv: "abughanem_zeyad_orderpriv_v1",
+        lastNtfy: "abughanem_zeyad_lastntfy_v1"
       };
 
       const STORE_CATEGORIES = [
@@ -764,6 +793,7 @@
           storeName: "سوبر ماركت أبو زياد غانم",
           whatsapp: WHATSAPP_NUMBER,
           updatedAt: new Date().toISOString(),
+          orderPublicKey: state.orderPublicKey || null,
           categories: STORE_CATEGORIES.slice(),
           rechargeNetworks: ["فودافون", "أورنج", "اتصالات", "وي WE"],
           // سعر التكلفة لا يُنشر للزبائن، والصور الافتراضية تُعاد بناؤها تلقائياً
@@ -779,6 +809,7 @@
       const state = {
         products: normalizeProductsList(safeReadJson(STORAGE_KEYS.products, null)),
         orders: safeReadJson(STORAGE_KEYS.orders, []),
+        orderPublicKey: safeReadJson(STORAGE_KEYS.orderPub, null),
         adminPin: String(safeReadJson(STORAGE_KEYS.pin, DEFAULT_PIN) || DEFAULT_PIN),
         cloudConfig: Object.assign({
           token: "",
@@ -1389,6 +1420,8 @@
           "العميل: " + customerName + " • الإجمالي: " + totalAmount + " ج.م • " + paymentInfo.label
         );
 
+        sendEncryptedOrder(newOrder);
+
         const linesText = newOrder.items.map(function (item) {
           if (item.isRecharge) {
             return "• شحن رصيد | الشبكة: " + item.network + " | الرقم: " + item.phone + " | المبلغ: " + item.price + " ج.م";
@@ -1495,6 +1528,7 @@
         });
 
         persistProducts();
+        autoPushCatalog();
         persistOrders();
         updateHeaderBadges();
         renderStoreGrid();
@@ -1534,6 +1568,10 @@
         renderSalesReport();
         renderAdminOrdersList();
         loadCloudFormFromState();
+        ensureOrderKeys().then(function (ok) {
+          setOrderRecvStatus(ok ? "استقبال الطلبات التلقائي شغّال." : "المتصفح لا يدعم تشفير الطلبات.");
+          pollIncomingOrders(false);
+        });
 
         if (dash && dash.scrollIntoView) {
           dash.style.scrollMarginTop = "110px";
@@ -1870,6 +1908,24 @@
         const topListEl = document.getElementById("top-profitable-items-list");
         if (!salesEl || !costEl || !profitEl || !summaryEl || !topListEl) return;
 
+        // إحصائيات المخزن
+        let stockUnits = 0, stockCostValue = 0, stockSellValue = 0, outOfStock = 0;
+        (state.products || []).forEach(function (p) {
+          const st = Math.max(0, Number(p.stock) || 0);
+          stockUnits += st;
+          stockCostValue += st * (Number(p.costPrice) || 0);
+          stockSellValue += st * (Number(p.price) || 0);
+          if (st === 0) outOfStock += 1;
+        });
+        const round2 = function (n) { return Math.round(n * 100) / 100; };
+        const setTxt = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        setTxt("acc-products-count", String((state.products || []).length));
+        setTxt("acc-out-of-stock", outOfStock > 0 ? ("منها " + outOfStock + " نفد من المخزن") : "كلها متوفرة");
+        setTxt("acc-stock-units", String(stockUnits));
+        setTxt("acc-stock-cost-value", round2(stockCostValue) + " ج.م");
+        setTxt("acc-stock-sell-value", round2(stockSellValue) + " ج.م");
+        setTxt("acc-stock-expected-profit", "الربح المتوقع: " + round2(stockSellValue - stockCostValue) + " ج.م");
+
         let totalSales = 0;
         let totalCost = 0;
         let activeCount = 0;
@@ -1959,7 +2015,7 @@
                 ${order.orderNumber} <span class="text-xs font-semibold text-slate-500">(${order.createdAt})</span>
               </div>
               <span class="text-xs font-black px-3 py-1 rounded-full ${isCancelled ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"}">
-                ${isCancelled ? "ملغي" : "نشط"}
+                ${isCancelled ? "ملغي" : (ORDER_STAGE_LABELS[order.stage || "new"] || "جديد")}
               </span>
             </div>
             <div class="text-xs text-slate-700 space-y-0.5">
@@ -1967,6 +2023,10 @@
               <p><strong>العنوان:</strong> ${order.customerAddress}</p>
               <p><strong>الدفع:</strong> ${order.paymentLabel}</p>
             </div>
+            ${!isCancelled ? `<div class="flex flex-wrap gap-2">
+              ${ORDER_STAGE_NEXT_BTN[order.stage || "new"] ? `<button type="button" onclick="advanceOrderStage('${order.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer">${ORDER_STAGE_NEXT_BTN[order.stage || "new"]}</button>` : ""}
+              <button type="button" onclick="notifyCustomerStage('${order.id}')" class="bg-green-100 hover:bg-green-200 text-green-800 border border-green-300 px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer">💬 أبلغ الزبون على واتساب</button>
+            </div>` : ""}
             <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1 text-xs">
               ${lines}
             </div>
@@ -1982,6 +2042,251 @@
           container.appendChild(div);
         });
       }
+
+      // --- استقبال الطلبات تلقائياً (مشفّرة) وتتبع حالة الطلب ---
+      const ORDER_STAGES = ["new", "confirmed", "preparing", "shipped", "delivered"];
+      const ORDER_STAGE_LABELS = { new: "جديد", confirmed: "تم التأكيد", preparing: "جاري التجهيز", shipped: "تم الشحن", delivered: "تم التسليم" };
+      const ORDER_STAGE_NEXT_BTN = { new: "✅ تأكيد الطلب", confirmed: "📦 بدء التجهيز", preparing: "🚚 تم الشحن", shipped: "🏠 تم التسليم" };
+      let ordersPolling = false;
+
+      function bytesToB64(buf) {
+        const b = new Uint8Array(buf);
+        let bin = "";
+        for (let i = 0; i < b.length; i += 0x8000) {
+          bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+        }
+        return btoa(bin);
+      }
+
+      function b64ToBytes(str) {
+        const bin = atob(str);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function cleanText(v, max) {
+        return String(v == null ? "" : v).replace(/[<>"'`&]/g, " ").trim().slice(0, max || 120);
+      }
+
+      function setOrderRecvStatus(text) {
+        const el = document.getElementById("order-recv-status-text");
+        if (el) el.textContent = text;
+      }
+
+      function hasOrderPrivateKey() {
+        return !!safeReadJson(STORAGE_KEYS.orderPriv, null);
+      }
+
+      // جهاز الإدارة بس بيعمل مفتاحين: الخاص يفضل عنده، والعام بيتنشر مع الكتالوج
+      function ensureOrderKeys() {
+        if (!window.crypto || !crypto.subtle) return Promise.resolve(false);
+        if (hasOrderPrivateKey() && state.orderPublicKey) return Promise.resolve(true);
+        return crypto.subtle.generateKey(
+          { name: "RSA-OAEP", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+          true, ["encrypt", "decrypt"]
+        ).then(function (pair) {
+          return Promise.all([crypto.subtle.exportKey("jwk", pair.publicKey), crypto.subtle.exportKey("jwk", pair.privateKey)]);
+        }).then(function (jwks) {
+          safeWriteJson(STORAGE_KEYS.orderPub, jwks[0]);
+          safeWriteJson(STORAGE_KEYS.orderPriv, jwks[1]);
+          state.orderPublicKey = jwks[0];
+          autoPushCatalog();
+          return true;
+        }).catch(function () { return false; });
+      }
+
+      function compactOrderForSend(order, nameMax) {
+        return {
+          i: order.id, n: order.orderNumber, t: order.createdAt,
+          cn: order.customerName, cp: order.customerPhone, ca: order.customerAddress, pl: order.paymentLabel,
+          it: (order.items || []).filter(function (x) { return !x.isRecharge; }).map(function (x) {
+            return [x.id, String(x.name).slice(0, nameMax), x.qty, x.price];
+          })
+        };
+      }
+
+      // الزبون: تشفير الطلب بالمفتاح العام وإرساله، ومحدش غير موبايل الإدارة يقدر يفتحه
+      function sendEncryptedOrder(order) {
+        const pubJwk = state.orderPublicKey;
+        if (!pubJwk || !window.crypto || !crypto.subtle) return Promise.resolve(false);
+        let pubKey, aesKey, iv;
+        return crypto.subtle.importKey("jwk", pubJwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"])
+          .then(function (k) {
+            pubKey = k;
+            return crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
+          })
+          .then(function (k) {
+            aesKey = k;
+            iv = crypto.getRandomValues(new Uint8Array(12));
+            let bytes = new TextEncoder().encode(JSON.stringify(compactOrderForSend(order, 40)));
+            if (bytes.length > 2400) bytes = new TextEncoder().encode(JSON.stringify(compactOrderForSend(order, 16)));
+            return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, aesKey, bytes);
+          })
+          .then(function (ct) {
+            return crypto.subtle.exportKey("raw", aesKey).then(function (raw) {
+              return crypto.subtle.encrypt({ name: "RSA-OAEP" }, pubKey, raw).then(function (wrapped) {
+                const envelope = JSON.stringify({ v: 1, k: bytesToB64(wrapped), iv: bytesToB64(iv), d: bytesToB64(ct) });
+                if (envelope.length > 3900) return false;
+                return fetch("https://ntfy.sh/" + NTFY_DATA_TOPIC, { method: "POST", body: envelope }).then(function () { return true; });
+              });
+            });
+          })
+          .catch(function () { return false; });
+      }
+
+      function decryptEnvelope(privKey, message) {
+        let env;
+        try { env = JSON.parse(message); } catch (e) { return Promise.reject(e); }
+        if (!env || env.v !== 1) return Promise.reject(new Error("bad-envelope"));
+        return crypto.subtle.decrypt({ name: "RSA-OAEP" }, privKey, b64ToBytes(env.k))
+          .then(function (raw) { return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["decrypt"]); })
+          .then(function (aes) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(env.iv) }, aes, b64ToBytes(env.d)); })
+          .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+      }
+
+      // الأسعار بتتحسب من كتالوج الإدارة مش من اللي بعته الزبون
+      function importRemoteOrder(o) {
+        if (!o || typeof o.i !== "string" || !Array.isArray(o.it) || o.it.length === 0 || o.it.length > 60) return false;
+        const oid = cleanText(o.i, 40);
+        if (!oid || state.orders.some(function (x) { return x.id === oid; })) return false;
+
+        let total = 0;
+        const items = [];
+        o.it.forEach(function (row) {
+          if (!Array.isArray(row)) return;
+          const id = cleanText(row[0], 60);
+          const qty = Math.max(1, Math.min(999, parseInt(row[2], 10) || 1));
+          const prod = state.products.find(function (p) { return p.id === id; });
+          const price = prod ? (Number(prod.price) || 0) : Math.max(0, Math.min(100000, Number(row[3]) || 0));
+          const cost = prod ? (Number(prod.costPrice) || 0) : 0;
+          const name = prod ? prod.name : cleanText(row[1], 60);
+          if (prod) prod.stock = Math.max(0, (Number(prod.stock) || 0) - qty);
+          total += price * qty;
+          items.push({ id: id, isRecharge: false, network: "", phone: "", name: name, price: price, costPrice: cost, qty: qty });
+        });
+        if (items.length === 0) return false;
+
+        state.orders.unshift({
+          id: oid,
+          orderNumber: cleanText(o.n, 20) || ("ZG-" + oid.slice(-6)),
+          createdAt: cleanText(o.t, 40) || new Date().toLocaleString("ar-EG"),
+          customerName: cleanText(o.cn, 60) || "زبون",
+          customerPhone: cleanText(o.cp, 20),
+          customerAddress: cleanText(o.ca, 160),
+          paymentMethod: "cod",
+          paymentLabel: cleanText(o.pl, 40) || "الدفع عند الاستلام",
+          status: "active",
+          stage: "new",
+          source: "online",
+          totalAmount: total,
+          items: items
+        });
+        return true;
+      }
+
+      function finishOrderImport(count) {
+        persistProducts();
+        persistOrders();
+        updateHeaderBadges();
+        renderStoreGrid();
+        renderAdminProductsTable();
+        renderSalesReport();
+        renderAdminOrdersList();
+        autoPushCatalog();
+        try { playNotificationChime(); } catch (e) {}
+        showToast("وصل " + count + " طلب جديد 🛒", "success");
+      }
+
+      window.pollIncomingOrders = function (showFeedback) {
+        const privJwk = safeReadJson(STORAGE_KEYS.orderPriv, null);
+        if (!privJwk || !window.crypto || !crypto.subtle || ordersPolling) return Promise.resolve();
+        ordersPolling = true;
+
+        function load(sinceVal) {
+          return fetch("https://ntfy.sh/" + NTFY_DATA_TOPIC + "/json?poll=1&since=" + encodeURIComponent(sinceVal), { cache: "no-store" })
+            .then(function (res) {
+              if (!res.ok) {
+                if (sinceVal !== "all") return load("all");
+                throw new Error("HTTP " + res.status);
+              }
+              return res.text();
+            });
+        }
+
+        return crypto.subtle.importKey("jwk", privJwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"])
+          .then(function (privKey) {
+            const since = safeReadJson(STORAGE_KEYS.lastNtfy, "") || "all";
+            return load(since).then(function (text) {
+              const events = String(text || "").split("\n").map(function (l) {
+                try { return JSON.parse(l); } catch (e) { return null; }
+              }).filter(function (e) { return e && e.event === "message" && e.message; });
+
+              let chain = Promise.resolve(0);
+              events.forEach(function (ev) {
+                chain = chain.then(function (count) {
+                  return decryptEnvelope(privKey, ev.message)
+                    .then(function (data) { return importRemoteOrder(data) ? count + 1 : count; })
+                    .catch(function () { return count; })
+                    .then(function (c) {
+                      if (ev.id) safeWriteJson(STORAGE_KEYS.lastNtfy, ev.id);
+                      return c;
+                    });
+                });
+              });
+              return chain;
+            });
+          })
+          .then(function (count) {
+            ordersPolling = false;
+            if (count > 0) finishOrderImport(count);
+            setOrderRecvStatus("استقبال الطلبات التلقائي شغّال. آخر فحص: " + new Date().toLocaleTimeString("ar-EG"));
+            if (showFeedback && count === 0) showToast("مفيش طلبات جديدة دلوقتي", "info");
+          })
+          .catch(function () {
+            ordersPolling = false;
+            setOrderRecvStatus("تعذر فحص الطلبات الآن، هيحاول تاني تلقائياً.");
+            if (showFeedback) showToast("تعذر جلب الطلبات الآن، جرّب بعد شوية", "error");
+          });
+      };
+
+      window.advanceOrderStage = function (orderId) {
+        const order = state.orders.find(function (o) { return o.id === orderId; });
+        if (!order || order.status === "cancelled") return;
+        const idx = ORDER_STAGES.indexOf(order.stage || "new");
+        if (idx < 0 || idx >= ORDER_STAGES.length - 1) return;
+        order.stage = ORDER_STAGES[idx + 1];
+        persistOrders();
+        renderAdminOrdersList();
+        showToast("حالة الطلب " + order.orderNumber + ": " + ORDER_STAGE_LABELS[order.stage], "success");
+      };
+
+      function toWaNumber(phone) {
+        let d = String(phone || "").replace(/\D/g, "");
+        if (d.indexOf("00") === 0) d = d.slice(2);
+        if (d.indexOf("0") === 0) d = "20" + d.slice(1);
+        return d;
+      }
+
+      window.notifyCustomerStage = function (orderId) {
+        const order = state.orders.find(function (o) { return o.id === orderId; });
+        if (!order) return;
+        const num = toWaNumber(order.customerPhone);
+        if (num.length < 11) {
+          showToast("رقم الزبون غير مسجل في هذا الطلب", "error");
+          return;
+        }
+        const stage = order.stage || "new";
+        const head = "سوبر ماركت أبو زياد غانم\nطلبك رقم " + order.orderNumber + "\n";
+        const msgs = {
+          new: "استلمنا طلبك وجاري مراجعته 🛒",
+          confirmed: "✅ تم تأكيد طلبك، والإجمالي " + order.totalAmount + " ج.م",
+          preparing: "📦 طلبك جاري تجهيزه الآن",
+          shipped: "🚚 طلبك خرج للتوصيل وهيوصلك قريباً. المطلوب عند الاستلام: " + order.totalAmount + " ج.م",
+          delivered: "🏠 تم تسليم طلبك. شكراً لتعاملك معنا ❤️"
+        };
+        window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(head + msgs[stage]), "_blank");
+      };
 
       // --- تغيير الرمز السري ---
       window.saveNewAdminPin = function () {
@@ -2116,7 +2421,9 @@
       // نشر تلقائي بعد أي تعديل من الإدارة
       function autoPushCatalog() {
         if (!state.cloudConfig.token) {
-          showToast("الصنف اتحفظ على جهازك بس. حط مفتاح GitHub من الإعدادات عشان يظهر للزبائن", "info");
+          if (state.isAdminLoggedIn) {
+            showToast("التعديل اتحفظ على جهازك بس. حط مفتاح GitHub من الإعدادات عشان يظهر للزبائن", "info");
+          }
           return;
         }
         safeWriteJson(STORAGE_KEYS.pendingPush, true);
@@ -2133,6 +2440,11 @@
           .then(function (data) {
             const payload = (data && data.catalog) || data;
             if (!payload || !Array.isArray(payload.products)) throw new Error("bad-data");
+
+            if (payload.orderPublicKey && !safeReadJson(STORAGE_KEYS.orderPriv, null)) {
+              state.orderPublicKey = payload.orderPublicKey;
+              safeWriteJson(STORAGE_KEYS.orderPub, payload.orderPublicKey);
+            }
 
             const costMap = {};
             state.products.forEach(function (p) { costMap[p.id] = Number(p.costPrice) || 0; });
@@ -2312,6 +2624,9 @@
       } else {
         window.pullCatalogFromCloud(false);
       }
+
+      pollIncomingOrders(false);
+      setInterval(function () { pollIncomingOrders(false); }, 45000);
 
       document.addEventListener("visibilitychange", function () {
         if (document.hidden || state.isAdminLoggedIn) return;
