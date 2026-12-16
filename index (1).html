@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سوبر ماركت أبو زياد غانم - متجر متكامل ولوحة إدارة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- راية التنبيه الفوري لوصول طلب جديد في سوبر ماركت أبو زياد غانم -->
+  <div id="live-alert-banner" class="hidden bg-amber-400 text-slate-950 border-b-2 border-amber-500 px-4 py-2.5 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold">
+      <div class="flex items-center gap-2">
+        <span class="bg-slate-950 text-amber-300 px-2.5 py-0.5 rounded-lg">🔔 طلب جديد</span>
+        <span id="live-alert-text">وصلك طلب جديد في سوبر ماركت أبو زياد غانم الآن.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openAdminFromBanner()" class="bg-slate-950 hover:bg-slate-800 text-white px-3 py-1 rounded-lg text-xs font-extrabold cursor-pointer">
+          عرض الطلبات
+        </button>
+        <button type="button" onclick="dismissLiveAlertBanner()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer">
+          إخفاء ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي الرئيسي -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- هوية المتجر -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-slate-900 leading-tight">سوبر ماركت أبو زياد غانم</h1>
+          <p class="text-[11px] font-bold text-emerald-700">واتساب الطلبات: <span dir="ltr" class="font-mono">01558251930</span></p>
+        </div>
+      </div>
+
+      <!-- أزرار التحكم السريعة -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="shareStoreLink()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer">
+          مشاركة الرابط
+        </button>
+
+        <button type="button" onclick="openMyOrdersModal()" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer">
+          <span>طلباتي</span>
+          <span id="my-orders-badge" class="bg-amber-500 text-white text-[11px] px-1.5 py-0.5 rounded-full font-black">0</span>
+        </button>
+
+        <button type="button" onclick="openAdminLoginOrDashboard('products')" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer">
+          <span>إدارة المحل</span>
+          <span id="admin-status-pill" class="bg-emerald-500 text-slate-950 text-[10px] px-1.5 py-0.5 rounded-md font-black">PIN</span>
+        </button>
+
+        <button type="button" onclick="openCartModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 shadow-sm transition cursor-pointer">
+          <span>السلة</span>
+          <span id="cart-count-badge" class="bg-white text-emerald-700 text-xs px-2 py-0.5 rounded-full font-black">0</span>
+          <span id="cart-subtotal-header" class="hidden sm:inline font-bold text-emerald-100">0 ج.م</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- شريط الإجراءات السريعة للأدمن بعد تسجيل الدخول -->
+    <div id="admin-quick-bar" class="hidden bg-slate-900 text-white border-t border-slate-800 px-3 sm:px-6 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-amber-400 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-lg">إدارة المحل</span>
+            <span class="text-xs sm:text-sm font-black">سوبر ماركت أبو زياد غانم</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300">أضف وعدّل واحذف المنتجات، ارفع صور من هاتفك، راقب المخزون والحد الأقصى للزبون، وتابع المبيعات والأرباح والطلبات.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openAddProductModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer">
+            + إضافة منتج جديد
+          </button>
+          <button type="button" onclick="switchAdminTab('products')" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+            المنتجات والمخزون
+          </button>
+          <button type="button" onclick="switchAdminTab('accounting')" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+            المبيعات والأرباح
+          </button>
+          <button type="button" onclick="switchAdminTab('orders')" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+            سجل الطلبات
+          </button>
+          <button type="button" onclick="switchAdminTab('settings')" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+            الإعدادات والمزامنة
+          </button>
+          <button type="button" onclick="logoutAdminSession()" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">
+            خروج
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- إشعار منبثق (Toast) -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+    <!-- لوحة إدارة المحل (تظهر فقط بعد إدخال الرمز الصحيح) -->
+    <section id="admin-dashboard-section" class="hidden bg-white border-2 border-emerald-600/30 rounded-3xl p-4 sm:p-6 shadow-lg space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 rounded-full">لوحة إدارة المحل</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">إدارة سوبر ماركت أبو زياد غانم</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openAddProductModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-black shadow-xs cursor-pointer">
+            + إضافة منتج جديد
+          </button>
+          <button type="button" onclick="logoutAdminSession()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            إغلاق الإدارة
+          </button>
+        </div>
+      </div>
+
+      <!-- تبويبات لوحة الإدارة -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" id="admin-tab-btn-products" onclick="switchAdminTab('products')" class="admin-tab-btn bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap cursor-pointer">
+          المنتجات والمخزون والباركود
+        </button>
+        <button type="button" id="admin-tab-btn-accounting" onclick="switchAdminTab('accounting')" class="admin-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap cursor-pointer">
+          المحاسبة والأرباح
+        </button>
+        <button type="button" id="admin-tab-btn-orders" onclick="switchAdminTab('orders')" class="admin-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap cursor-pointer">
+          الطلبات والإلغاءات
+        </button>
+        <button type="button" id="admin-tab-btn-settings" onclick="switchAdminTab('settings')" class="admin-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap cursor-pointer">
+          الرمز السري والتنبيهات والمزامنة
+        </button>
+      </div>
+
+      <!-- تبويب المنتجات والمخزون -->
+      <div id="admin-panel-products" class="admin-tab-panel space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
+          <input type="text" id="admin-product-search" oninput="renderAdminProductsTable()" placeholder="ابحث باسم المنتج أو الباركود أو القسم..." class="w-full sm:max-w-md bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openBarcodeScanner('admin-search')" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
+              📷 مسح باركود للكشف
+            </button>
+            <button type="button" onclick="resetCatalogToEmbeddedSnapshot()" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3.5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
+              استعادة الكتالوج الأساسي
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-right border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-700 font-extrabold">
+              <tr>
+                <th class="p-3">المنتج</th>
+                <th class="p-3">القسم</th>
+                <th class="p-3">التكلفة</th>
+                <th class="p-3">البيع</th>
+                <th class="p-3">ربح الوحدة</th>
+                <th class="p-3">المخزون</th>
+                <th class="p-3">أقصى طلب</th>
+                <th class="p-3">الباركود</th>
+                <th class="p-3">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="admin-products-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- تبويب المحاسبة والأرباح -->
+      <div id="admin-panel-accounting" class="admin-tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-emerald-800">إجمالي المبيعات المؤكدة</p>
+            <p id="acc-total-sales" class="text-2xl font-black text-emerald-950 mt-1">0 ج.م</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-slate-600">إجمالي تكلفة البضاعة المباعة</p>
+            <p id="acc-total-cost" class="text-2xl font-black text-slate-900 mt-1">0 ج.م</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-amber-800">صافي الربح المحقق</p>
+            <p id="acc-net-profit" class="text-2xl font-black text-amber-950 mt-1">0 ج.م</p>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-blue-800">الطلبات النشطة / الملغاة</p>
+            <p id="acc-orders-summary" class="text-xl font-black text-blue-950 mt-1">0 / 0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-violet-50 border border-violet-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-violet-800">عدد الأصناف</p>
+            <p id="acc-products-count" class="text-2xl font-black text-violet-950 mt-1">0</p>
+            <p id="acc-out-of-stock" class="text-[11px] font-bold text-violet-700 mt-0.5"></p>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-sky-800">إجمالي القطع في المخزن</p>
+            <p id="acc-stock-units" class="text-2xl font-black text-sky-950 mt-1">0</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-slate-600">قيمة المخزن (بسعر التكلفة)</p>
+            <p id="acc-stock-cost-value" class="text-xl font-black text-slate-900 mt-1">0 ج.م</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-emerald-800">قيمة المخزن (بسعر البيع)</p>
+            <p id="acc-stock-sell-value" class="text-xl font-black text-emerald-950 mt-1">0 ج.م</p>
+            <p id="acc-stock-expected-profit" class="text-[11px] font-bold text-emerald-700 mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <h3 class="text-base font-black text-slate-900">🏆 الأصناف الأكثر ربحية</h3>
+          <div id="top-profitable-items-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- تبويب الطلبات والإلغاءات -->
+      <div id="admin-panel-orders" class="admin-tab-panel hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-black text-slate-900">سجل الطلبات وحالة المخزون</h3>
+          <span class="text-xs text-slate-500">يتم إرجاع الكميات تلقائياً عند إلغاء أي طلب</span>
+        </div>
+        <div id="admin-orders-list" class="space-y-3"></div>
+      </div>
+
+      <!-- تبويب الإعدادات والتنبيهات والمزامنة -->
+      <div id="admin-panel-settings" class="admin-tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- تغيير رمز الدخول PIN -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <h3 class="text-base font-black text-slate-900">🔐 تغيير رمز دخول الإدارة (PIN)</h3>
+            <p class="text-xs text-slate-600">الرمز محفوظ على هذا الجهاز فقط. اختر رمزاً لا يعرفه غيرك.</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="password" id="new-admin-pin-input" maxlength="8" placeholder="الرمز الجديد (4 إلى 8 أرقام)" class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none focus:border-emerald-600" />
+              <button type="button" onclick="saveNewAdminPin()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+                حفظ الرمز
+              </button>
+            </div>
+          </div>
+
+          <!-- التنبيهات الفورية ntfy والجرس -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <h3 class="text-base font-black text-slate-900">🔔 التنبيهات الفورية (ntfy + الجرس)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              قناة التنبيهات: <span dir="ltr" class="font-mono font-bold text-emerald-700">aboghanem_orders_01558251930</span>. اشترك في هذه القناة داخل تطبيق ntfy على هاتفك لاستقبال تنبيه فوري عند تسجيل طلب جديد.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="testAlertBellAndNotification()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black cursor-pointer">
+                🔔 اختبار الجرس والتنبيه
+              </button>
+              <button type="button" onclick="requestBrowserNotificationPermission()" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+                تفعيل إشعارات المتصفح
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- نشر الأصناف والأسعار للزبائن (GitHub) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 class="text-base font-black text-slate-900">☁️ نشر الأصناف والأسعار للزبائن</h3>
+            <p class="text-xs text-slate-600">أي صنف تضيفه أو تعدّله أو تحذفه بيتنشر تلقائياً لكل الزبائن (بيظهر عندهم خلال دقيقة تقريباً). محتاج تحط مفتاح GitHub مرة واحدة على جهازك أنت بس.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">مفتاح GitHub (Token)</label>
+              <input type="password" id="cloud-token-input" autocomplete="off" placeholder="github_pat_..." dir="ltr" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">اسم الريبو (اختياري - بيتعرف تلقائي)</label>
+              <input type="text" id="cloud-repo-input" autocomplete="off" placeholder="owner/repo" dir="ltr" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="saveCloudSyncSettings()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-black cursor-pointer">
+              حفظ المفتاح
+            </button>
+            <button type="button" onclick="pushCatalogToCloud()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+              ⬆️ نشر الأصناف الحالية للزبائن
+            </button>
+            <button type="button" onclick="pullCatalogFromCloud(true)" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+              ⬇️ سحب آخر نسخة منشورة
+            </button>
+            <button type="button" onclick="pollIncomingOrders(true)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+              📥 جلب الطلبات الجديدة الآن
+            </button>
+          </div>
+          <p id="order-recv-status-text" class="text-xs font-bold text-slate-500">استقبال الطلبات التلقائي: هيتفعّل أول ما تدخل الإدارة.</p>
+          <p id="cloud-sync-status-text" class="text-xs font-bold text-slate-500">الحالة: لم يتم إدخال المفتاح بعد، الأصناف بتتحفظ على جهازك فقط.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- بانر ترحيب سوبر ماركت أبو زياد غانم -->
+    <section class="bg-gradient-to-l from-emerald-800 via-emerald-700 to-teal-700 text-white rounded-3xl p-5 sm:p-7 shadow-md">
+      <div class="max-w-3xl space-y-2">
+        <span class="inline-block bg-white/15 text-emerald-50 text-xs font-extrabold px-3 py-1 rounded-full">
+          سوبر ماركت أبو زياد غانم • طلبات سريعة وواتساب مباشر 01558251930
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black leading-snug">كل احتياجاتك اليومية والجيلي والمارشميلو بسهولة</h2>
+        <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+          تصفح المنتجات، اقرأ تفسير كل منتج، أضف الكميات المسموحة إلى السلة، وأرسل فاتورتك بالدفع عند الاستلام إلى واتساب <span dir="ltr" class="font-mono font-bold">01558251930</span> مع إمكانية إلغاء الطلب من «طلباتي».
+        </p>
+      </div>
+    </section>
+
+    <!-- شريط البحث والباركود والأقسام -->
+    <section class="space-y-4">
+      <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="relative flex-1">
+          <input type="text" id="store-search-input" oninput="renderStoreGrid()" placeholder="ابحث عن منتج، تفسير، أو رقم باركود..." class="w-full bg-white border border-slate-300 rounded-2xl pr-4 pl-12 py-3 text-sm font-semibold shadow-2xs focus:outline-none focus:border-emerald-600" />
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+        </div>
+
+        <button type="button" onclick="openBarcodeScanner('store-lookup')" class="bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 px-4 py-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-2xs transition cursor-pointer">
+          <span>📷</span>
+          <span>مسح / إدخال باركود</span>
+        </button>
+      </div>
+
+      <!-- أزرار الأقسام -->
+      <div id="category-pills-container" class="flex flex-wrap gap-2 pb-1"></div>
+    </section>
+
+    <!-- شبكة عرض المنتجات -->
+    <section id="products-catalog-section" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="active-category-heading" class="text-lg sm:text-xl font-black text-slate-900">جميع المنتجات</h3>
+        <span id="products-count-label" class="text-xs font-bold text-slate-500"></span>
+      </div>
+
+      <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4"></div>
+    </section>
+  </main>
+
+  <!-- تذييل الصفحة -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-600 mt-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p class="font-extrabold text-slate-800">سوبر ماركت أبو زياد غانم — متجر إلكتروني ولوحة إدارة متكاملة</p>
+      <p>رقم الواتساب المباشر: <a href="https://wa.me/201558251930" target="_blank" rel="noopener" class="font-mono font-black text-emerald-700 underline" dir="ltr">01558251930</a></p>
+    </div>
+  </footer>
+
+  <!-- مودال تسجيل الدخول للإدارة (PIN) -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center mx-auto text-xl font-black">
+        🔐
+      </div>
+      <div>
+        <h3 class="text-xl font-black text-slate-900">دخول إدارة المحل</h3>
+        <p class="text-xs text-slate-500 mt-1">سوبر ماركت أبو زياد غانم</p>
+      </div>
+
+      <input type="password" id="admin-pin-code-input" maxlength="8" onkeydown="if(event.key==='Enter') submitAdminLogin()" placeholder="••••" class="w-full text-center tracking-widest text-2xl font-black bg-slate-50 border-2 border-slate-300 rounded-2xl py-3 focus:outline-none focus:border-emerald-600" />
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="submitAdminLogin()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-black cursor-pointer">
+          دخول
+        </button>
+        <button type="button" onclick="closeAdminLoginModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer">
+          إلغاء
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- مودال إضافة / تعديل منتج -->
+  <div id="product-form-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 my-auto space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="product-form-modal-title" class="text-lg font-black text-slate-900">إضافة منتج جديد</h3>
+        <button type="button" onclick="closeProductFormModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer">
+          إغلاق ✕
+        </button>
+      </div>
+
+      <form id="product-editor-form" onsubmit="handleSaveProductForm(event)" class="space-y-3.5 text-xs sm:text-sm">
+        <input type="hidden" id="edit-prod-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">اسم المنتج *</label>
+            <input type="text" id="edit-prod-name" required placeholder="مثال: أرز مصري 1 كجم" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 font-bold focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">القسم *</label>
+            <select id="edit-prod-category" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 font-bold focus:outline-none focus:border-emerald-600">
+              <option value="البقالة الأساسية">البقالة الأساسية</option>
+              <option value="الألبان والمشروبات">الألبان والمشروبات</option>
+              <option value="🍬 جيلي ومارشميلو">🍬 جيلي ومارشميلو</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">سعر التكلفة *</label>
+            <input type="number" id="edit-prod-cost" step="0.5" min="0" required oninput="updateLiveProfitPreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-black focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">سعر البيع *</label>
+            <input type="number" id="edit-prod-price" step="0.5" min="0.5" required oninput="updateLiveProfitPreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-black focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">المخزون *</label>
+            <input type="number" id="edit-prod-stock" min="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-black focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">أقصى طلب للزبون</label>
+            <input type="number" id="edit-prod-max-order" min="1" value="5" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-black focus:outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 flex items-center justify-between text-xs font-extrabold text-emerald-900">
+          <span>ربح الوحدة المتوقع:</span>
+          <span id="live-unit-profit-display" class="text-sm font-black">0 ج.م</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">الباركود</label>
+            <div class="flex gap-1.5">
+              <input type="text" id="edit-prod-barcode" placeholder="رقم الباركود" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold focus:outline-none focus:border-emerald-600" />
+              <button type="button" onclick="openBarcodeScanner('product-form')" class="bg-slate-800 hover:bg-slate-700 text-white px-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
+                📷
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">رابط صورة خارجي (اختياري)</label>
+            <input type="url" id="edit-prod-img-url" oninput="handleExternalUrlPreview()" placeholder="https://..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">تفسير / وصف المنتج للزبون</label>
+          <textarea id="edit-prod-desc" rows="2" placeholder="اكتب وصفاً واضحاً ومختصراً للمنتج..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 font-semibold focus:outline-none focus:border-emerald-600"></textarea>
+        </div>
+
+        <!-- رفع صورة من الهاتف مع ضغط Canvas + أيقونات جاهزة -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-800">صورة المنتج (ضغط تلقائي من الهاتف أو أيقونة جاهزة)</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="document.getElementById('edit-prod-img-file').click()" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">
+                📸 رفع من الهاتف / الكاميرا
+              </button>
+              <button type="button" onclick="applyPresetIconImage('🛒', 'سوبر ماركت أبو زياد غانم')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">🛒</button>
+              <button type="button" onclick="applyPresetIconImage('🥛', 'ألبان ومشروبات')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">🥛</button>
+              <button type="button" onclick="applyPresetIconImage('🍬', 'جيلي ومارشميلو')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">🍬</button>
+            </div>
+          </div>
+          <input type="file" id="edit-prod-img-file" accept="image/*" class="hidden" onchange="handlePhoneImageUpload(event)" />
+          <div class="flex items-center gap-3">
+            <img id="edit-prod-img-preview" src="" alt="معاينة المنتج" class="w-16 h-16 rounded-xl object-cover border border-slate-300 bg-white shrink-0" />
+            <p id="edit-prod-img-status" class="text-xs text-slate-600 font-semibold">يتم ضغط صور الهاتف تلقائياً لتوفير المساحة وسرعة التحميل.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeProductFormModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
+            إلغاء
+          </button>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black cursor-pointer">
+            حفظ المنتج
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- مودال ماسح / مدخل الباركود -->
+  <div id="barcode-scanner-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-slate-900">📷 مسح أو إدخال الباركود</h3>
+        <button type="button" onclick="closeBarcodeScanner()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer">
+          إغلاق ✕
+        </button>
+      </div>
+
+      <div id="scanner-video-box" class="relative bg-slate-950 rounded-2xl overflow-hidden aspect-video flex items-center justify-center text-white text-xs">
+        <video id="scanner-video-element" playsinline muted class="w-full h-full object-cover"></video>
+        <p id="scanner-camera-hint" class="absolute bottom-2 inset-x-2 text-center bg-black/60 text-white py-1 px-2 rounded-lg text-[11px] font-bold">
+          وجّه الكاميرا نحو الباركود أو اكتب رقمه بالأسفل
+        </p>
+      </div>
+
+      <div class="flex gap-2">
+        <input type="text" id="manual-barcode-input" onkeydown="if(event.key==='Enter') applyScannedBarcode()" placeholder="أدخل رقم الباركود (مثال: 6221001001)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-emerald-600" />
+        <button type="button" onclick="applyScannedBarcode()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-black cursor-pointer">
+          تطبيق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال السلة وإتمام الطلب (الدفع عند الاستلام فقط بدون رسوم شحن) -->
+  <div id="cart-checkout-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 my-auto space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-black text-slate-900">🛒 سلة سوبر ماركت أبو زياد غانم وإتمام الطلب</h3>
+        <button type="button" onclick="closeCartModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer">
+          إغلاق ✕
+        </button>
+      </div>
+
+      <div id="cart-lines-container" class="space-y-2.5"></div>
+
+      <div id="cart-summary-and-form" class="border-t border-slate-200 pt-3 space-y-3">
+        <div class="flex items-center justify-between text-base font-black text-slate-900">
+          <span>الإجمالي المطلوب:</span>
+          <span id="cart-total-display" class="text-xl text-emerald-700">0 ج.م</span>
+        </div>
+
+        <div class="space-y-2">
+          <input type="text" id="checkout-name" placeholder="اسم الزبون بالكامل *" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold focus:outline-none focus:border-emerald-600" />
+          <input type="tel" id="checkout-phone" dir="ltr" placeholder="رقم هاتف الزبون (إجباري) مثال: 01012345678" class="w-full text-right bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono font-bold focus:outline-none focus:border-emerald-600" />
+          <input type="text" id="checkout-address" placeholder="عنوان الزبون بالتفصيل *" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold focus:outline-none focus:border-emerald-600" />
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-sm font-black text-emerald-950">
+          <span>طريقة الدفع:</span>
+          <span class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-xs">الدفع عند الاستلام</span>
+        </div>
+
+        <button type="button" onclick="confirmAndSendOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-2xl font-black text-sm shadow-lg transition active:scale-95 cursor-pointer">
+          ✅ تأكيد الطلب وإرسال رسالة الواتساب (01558251930)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال "طلباتي" للزبون مع إمكانية الإلغاء -->
+  <div id="my-orders-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 my-auto space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">📦 طلباتي في سوبر ماركت أبو زياد غانم</h3>
+          <p class="text-xs text-slate-500">يمكنك إلغاء أي طلب نشط ليتم إرجاع الكميات للمخزون وإرسال رسالة إلغاء للواتساب</p>
+        </div>
+        <button type="button" onclick="closeMyOrdersModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer">
+          إغلاق ✕
+        </button>
+      </div>
+
+      <div id="my-orders-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const WHATSAPP_NUMBER = "201558251930";
+      const NTFY_TOPIC = "aboghanem_orders_01558251930";
+      const NTFY_DATA_TOPIC = "aboghanem_data_7f3k9q2xv8m4_01558251930";
+      const DEFAULT_PIN = "19301931";
+
+      const STORAGE_KEYS = {
+        products: "abughanem_zeyad_products_v1",
+        orders: "abughanem_zeyad_orders_v1",
+        pin: "abughanem_zeyad_pin_v2",
+        cloudConfig: "abughanem_zeyad_cloud_v2",
+        pendingPush: "abughanem_zeyad_pending_push_v1",
+        orderPub: "abughanem_zeyad_orderpub_v1",
+        orderPriv: "abughanem_zeyad_orderpriv_v1",
+        lastNtfy: "abughanem_zeyad_lastntfy_v1"
+      };
+
+      const STORE_CATEGORIES = [
+        "الكل",
+        "البقالة الأساسية",
+        "الألبان والمشروبات",
+        "🍬 جيلي ومارشميلو"
+      ];
+
+      function createSvgDataImage(title, badgeText, bgHex, fgHex) {
+        const safeTitle = String(title || "أبو زياد غانم").slice(0, 26);
+        const safeBadge = String(badgeText || "أبو زياد غانم").slice(0, 14);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+          <rect width="400" height="300" rx="24" fill="${bgHex}"/>
+          <circle cx="200" cy="108" r="46" fill="${fgHex}" opacity="0.14"/>
+          <text x="200" y="120" text-anchor="middle" font-family="Cairo, sans-serif" font-size="32" font-weight="900" fill="${fgHex}">${safeBadge}</text>
+          <text x="200" y="176" text-anchor="middle" font-family="Cairo, sans-serif" font-size="19" font-weight="800" fill="#1e293b">${safeTitle}</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      }
+
+      function getDefaultImageForCategory(category, title, badgeOverride) {
+        const badge = badgeOverride || "أبو زياد غانم";
+        const map = {
+          "البقالة الأساسية": createSvgDataImage(title || "البقالة الأساسية", badge, "#fffbeb", "#b45309"),
+          "الألبان والمشروبات": createSvgDataImage(title || "الألبان والمشروبات", badge, "#ecfdf5", "#047857"),
+          "🍬 جيلي ومارشميلو": createSvgDataImage(title || "جيلي ومارشميلو", badge, "#fdf2f8", "#be185d")
+        };
+        return map[category] || createSvgDataImage(title || "سوبر ماركت أبو زياد غانم", badge, "#eff6ff", "#1d4ed8");
+      }
+
+      const INITIAL_PRODUCTS = [
+        {
+          id: "p_201",
+          name: "أرز مصري أبيض - 1 كجم",
+          price: 34,
+          costPrice: 28,
+          stock: 30,
+          maxOrderQty: 5,
+          category: "البقالة الأساسية",
+          barcode: "6221001001",
+          description: "أرز مصري أبيض نقي حبة عريضة مناسب للطبخ اليومي والمحاشي والأطباق الرئيسية.",
+          image: createSvgDataImage("أرز مصري 1 كجم", "أبو زياد غانم", "#fffbeb", "#b45309")
+        },
+        {
+          id: "p_202",
+          name: "زيت ذرة نقي - 800 مل",
+          price: 68,
+          costPrice: 58,
+          stock: 22,
+          maxOrderQty: 4,
+          category: "البقالة الأساسية",
+          barcode: "6221001002",
+          description: "زيت ذرة نقي خفيف ومناسب للقلي والتحمير وتحضير الوجبات المنزلية.",
+          image: createSvgDataImage("زيت ذرة 800 مل", "أبو زياد غانم", "#fffbeb", "#b45309")
+        },
+        {
+          id: "p_203",
+          name: "سكر أبيض ناعم معبأ - 1 كجم",
+          price: 32,
+          costPrice: 27,
+          stock: 40,
+          maxOrderQty: 6,
+          category: "البقالة الأساسية",
+          barcode: "6221001003",
+          description: "سكر أبيض نقي سريع الذوبان للمشروبات الساخنة والباردة والحلويات المنزلية.",
+          image: createSvgDataImage("سكر أبيض 1 كجم", "أبو زياد غانم", "#fffbeb", "#b45309")
+        },
+        {
+          id: "p_204",
+          name: "مكرونة فرن / قلم - 400 جم",
+          price: 18,
+          costPrice: 14,
+          stock: 35,
+          maxOrderQty: 8,
+          category: "البقالة الأساسية",
+          barcode: "6221001004",
+          description: "مكرونة عالية الجودة تحافظ على قوامها أثناء السلق والخبز في الفرن.",
+          image: createSvgDataImage("مكرونة 400 جم", "أبو زياد غانم", "#fffbeb", "#b45309")
+        },
+        {
+          id: "p_205",
+          name: "حليب كامل الدسم - 1 لتر",
+          price: 38,
+          costPrice: 32,
+          stock: 25,
+          maxOrderQty: 5,
+          category: "الألبان والمشروبات",
+          barcode: "6221001005",
+          description: "حليب طبيعي كامل الدسم غني بالكالسيوم للشرب المباشر أو إضافة القهوة والشاي.",
+          image: createSvgDataImage("حليب 1 لتر", "أبو زياد غانم", "#ecfdf5", "#047857")
+        },
+        {
+          id: "p_206",
+          name: "عصير فواكه طبيعي - 1 لتر",
+          price: 25,
+          costPrice: 19,
+          stock: 28,
+          maxOrderQty: 6,
+          category: "الألبان والمشروبات",
+          barcode: "6221001006",
+          description: "مشروب فواكه منعش ومناسب للتقديم اليومي والمناسبات.",
+          image: createSvgDataImage("عصير 1 لتر", "أبو زياد غانم", "#ecfdf5", "#047857")
+        },
+        {
+          id: "p_207",
+          name: "جيلي فواكه مشكل - عبوة 120 جم",
+          price: 15,
+          costPrice: 10,
+          stock: 45,
+          maxOrderQty: 10,
+          category: "🍬 جيلي ومارشميلو",
+          barcode: "6221001007",
+          description: "قطع جيلي طرية بنكهات الفواكه المتنوعة محبوبة للكبار والأطفال.",
+          image: createSvgDataImage("جيلي فواكه", "أبو زياد غانم", "#fdf2f8", "#be185d")
+        },
+        {
+          id: "p_208",
+          name: "مارشميلو فانيليا وفراولة - 150 جم",
+          price: 22,
+          costPrice: 15,
+          stock: 30,
+          maxOrderQty: 8,
+          category: "🍬 جيلي ومارشميلو",
+          barcode: "6221001008",
+          description: "أعواد وقطع مارشميلو هشة وخفيفة مناسبة للتسالي أو تزيين المشروبات الساخنة.",
+          image: createSvgDataImage("مارشميلو 150 جم", "أبو زياد غانم", "#fdf2f8", "#be185d")
+        }
+      ];
+
+      // كتالوج مشترك مدمج لضمان ظهور المنتجات والأسعار والكميات والحدود فوراً لأي زائر
+      const SHARED_CATALOG_SNAPSHOT = {
+        storeName: "سوبر ماركت أبو زياد غانم",
+        whatsapp: WHATSAPP_NUMBER,
+        categories: STORE_CATEGORIES.slice(),
+        rechargeNetworks: ["فودافون", "أورنج", "اتصالات", "وي WE"],
+        products: INITIAL_PRODUCTS.map(function (item) {
+          return Object.assign({}, item);
+        })
+      };
+
+      function safeReadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed !== null && parsed !== undefined ? parsed : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeWriteJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function normalizeProductsList(rawList) {
+        if (!Array.isArray(rawList) || rawList.length === 0) {
+          return SHARED_CATALOG_SNAPSHOT.products.map(function (item) {
+            return Object.assign({}, item);
+          });
+        }
+        return rawList.map(function (p, index) {
+          const category = STORE_CATEGORIES.includes(p.category) && p.category !== "الكل" && p.category !== "📱 شحن رصيد"
+            ? p.category
+            : "البقالة الأساسية";
+          const name = String(p.name || ("منتج رقم " + (index + 1))).trim();
+          const price = Math.max(0.5, Number(p.price) || 10);
+          const costPrice = Math.max(0, Number(p.costPrice) || 0);
+          const stock = Math.max(0, parseInt(p.stock, 10) || 0);
+          const maxOrderQty = Math.max(1, parseInt(p.maxOrderQty, 10) || 5);
+          return {
+            id: String(p.id || ("p_" + Date.now() + "_" + index)),
+            name: name,
+            price: price,
+            costPrice: costPrice,
+            stock: stock,
+            maxOrderQty: maxOrderQty,
+            category: category,
+            barcode: String(p.barcode || (6221002000 + index)),
+            description: p.description || "منتج متوفر في سوبر ماركت أبو زياد غانم",
+            image: p.image || getDefaultImageForCategory(category, name)
+          };
+        });
+      }
+
+      function buildCatalogPayload() {
+        return {
+          storeName: "سوبر ماركت أبو زياد غانم",
+          whatsapp: WHATSAPP_NUMBER,
+          updatedAt: new Date().toISOString(),
+          orderPublicKey: state.orderPublicKey || null,
+          categories: STORE_CATEGORIES.slice(),
+          rechargeNetworks: ["فودافون", "أورنج", "اتصالات", "وي WE"],
+          // سعر التكلفة لا يُنشر للزبائن، والصور الافتراضية تُعاد بناؤها تلقائياً
+          products: state.products.map(function (p) {
+            const c = Object.assign({}, p);
+            delete c.costPrice;
+            if (typeof c.image === "string" && c.image.indexOf("data:image/svg+xml") === 0) c.image = "";
+            return c;
+          })
+        };
+      }
+
+      const state = {
+        products: normalizeProductsList(safeReadJson(STORAGE_KEYS.products, null)),
+        orders: safeReadJson(STORAGE_KEYS.orders, []),
+        orderPublicKey: safeReadJson(STORAGE_KEYS.orderPub, null),
+        adminPin: String(safeReadJson(STORAGE_KEYS.pin, DEFAULT_PIN) || DEFAULT_PIN),
+        cloudConfig: Object.assign({
+          token: "",
+          repo: ""
+        }, safeReadJson(STORAGE_KEYS.cloudConfig, {})),
+        activeCategory: "الكل",
+        cart: [],
+        rechargeNetwork: "فودافون",
+        isAdminLoggedIn: false,
+        activeAdminTab: "products",
+        pendingAdminTab: "products",
+        scannerContext: "store-lookup",
+        scannerStream: null,
+        scannerAnimFrame: null,
+        currentFormImageData: "",
+        audioContext: null
+      };
+
+      function persistProducts() {
+        safeWriteJson(STORAGE_KEYS.products, state.products);
+      }
+
+      function persistOrders() {
+        safeWriteJson(STORAGE_KEYS.orders, state.orders);
+      }
+
+      function persistPin() {
+        safeWriteJson(STORAGE_KEYS.pin, state.adminPin);
+      }
+
+      function persistCloudConfig() {
+        safeWriteJson(STORAGE_KEYS.cloudConfig, state.cloudConfig);
+      }
+
+      function showToast(message, type) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const colorMap = {
+          success: "bg-emerald-700 text-white",
+          error: "bg-rose-600 text-white",
+          info: "bg-slate-900 text-white"
+        };
+        const toast = document.createElement("div");
+        toast.className = (colorMap[type] || colorMap.info) + " px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-extrabold pointer-events-auto transition-all";
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(function () {
+          toast.style.opacity = "0";
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 250);
+        }, 3400);
+      }
+
+      function getProductOrderCap(product) {
+        if (!product) return 0;
+        const maxPerCustomer = Math.max(1, parseInt(product.maxOrderQty, 10) || 5);
+        const availableStock = Math.max(0, parseInt(product.stock, 10) || 0);
+        return Math.min(maxPerCustomer, availableStock);
+      }
+
+      function getCartSubtotal() {
+        return state.cart.reduce(function (sum, item) {
+          return sum + (Number(item.price) || 0) * (Number(item.qty) || 1);
+        }, 0);
+      }
+
+      function getCartTotalCount() {
+        return state.cart.reduce(function (sum, item) {
+          return sum + (Number(item.qty) || 1);
+        }, 0);
+      }
+
+      function updateHeaderBadges() {
+        const countEl = document.getElementById("cart-count-badge");
+        const subtotalEl = document.getElementById("cart-subtotal-header");
+        const ordersBadgeEl = document.getElementById("my-orders-badge");
+
+        if (countEl) countEl.textContent = String(getCartTotalCount());
+        if (subtotalEl) subtotalEl.textContent = getCartSubtotal() + " ج.م";
+        if (ordersBadgeEl) ordersBadgeEl.textContent = String(state.orders.length);
+      }
+
+      function renderCategoryPills() {
+        const container = document.getElementById("category-pills-container");
+        if (!container) return;
+        container.innerHTML = "";
+
+        STORE_CATEGORIES.forEach(function (cat) {
+          const active = state.activeCategory === cat;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = (active
+            ? "bg-emerald-600 text-white shadow-sm"
+            : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200") +
+            " px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer";
+          btn.textContent = cat;
+          btn.onclick = function () {
+            state.activeCategory = cat;
+            renderCategoryPills();
+            renderStoreGrid();
+          };
+          container.appendChild(btn);
+        });
+      }
+
+      function renderRechargeNetworks() {
+        const group = document.getElementById("recharge-networks-group");
+        if (!group) return;
+        const networks = ["فودافون", "أورنج", "اتصالات", "وي WE"];
+        group.innerHTML = "";
+        networks.forEach(function (net) {
+          const selected = state.rechargeNetwork === net;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = (selected
+            ? "bg-emerald-600 text-white border-emerald-600"
+            : "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-300") +
+            " border py-2 px-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer";
+          btn.textContent = net;
+          btn.onclick = function () {
+            state.rechargeNetwork = net;
+            renderRechargeNetworks();
+          };
+          group.appendChild(btn);
+        });
+      }
+
+      window.setRechargeAmount = function (val) {
+        const input = document.getElementById("recharge-amount-input");
+        if (input) input.value = String(val);
+      };
+
+      window.addRechargeToCart = function () {
+        const phoneInput = document.getElementById("recharge-phone-input");
+        const amountInput = document.getElementById("recharge-amount-input");
+        const phone = (phoneInput ? phoneInput.value : "").trim();
+        const amount = Number(amountInput ? amountInput.value : 0);
+
+        if (!phone || phone.length < 8) {
+          showToast("من فضلك أدخل رقم الموبايل المراد شحنه بشكل صحيح", "error");
+          return;
+        }
+        if (!amount || amount < 5) {
+          showToast("أقل قيمة لشحن الرصيد هي 5 ج.م", "error");
+          return;
+        }
+
+        const itemId = "recharge_" + state.rechargeNetwork + "_" + phone + "_" + amount;
+        const existing = state.cart.find(function (c) {
+          return c.id === itemId;
+        });
+
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.cart.push({
+            id: itemId,
+            isRecharge: true,
+            network: state.rechargeNetwork,
+            phone: phone,
+            name: "شحن رصيد (" + state.rechargeNetwork + " - " + phone + ")",
+            price: amount,
+            costPrice: amount,
+            qty: 1,
+            image: createSvgDataImage(state.rechargeNetwork + " " + amount + " ج.م", "شحن رصيد", "#eff6ff", "#1d4ed8")
+          });
+        }
+
+        updateHeaderBadges();
+        showToast("تمت إضافة شحن رصيد " + amount + " ج.م (" + state.rechargeNetwork + ") للسلة ✅", "success");
+      };
+
+      function renderStoreGrid() {
+        const grid = document.getElementById("products-grid");
+        const headingEl = document.getElementById("active-category-heading");
+        const countLabelEl = document.getElementById("products-count-label");
+        const rechargeSection = document.getElementById("recharge-section");
+        const catalogSection = document.getElementById("products-catalog-section");
+        const searchInput = document.getElementById("store-search-input");
+
+        if (!grid) return;
+
+        const isRechargeTab = state.activeCategory === "📱 شحن رصيد";
+        if (rechargeSection) {
+          rechargeSection.classList.toggle("hidden", !isRechargeTab);
+        }
+        if (catalogSection) {
+          catalogSection.classList.toggle("hidden", isRechargeTab);
+        }
+        if (isRechargeTab) return;
+
+        const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+        const filtered = state.products.filter(function (prod) {
+          const matchCategory = state.activeCategory === "الكل" || prod.category === state.activeCategory;
+          if (!matchCategory) return false;
+          if (!query) return true;
+          return (
+            String(prod.name).toLowerCase().includes(query) ||
+            String(prod.description || "").toLowerCase().includes(query) ||
+            String(prod.barcode || "").toLowerCase().includes(query) ||
+            String(prod.category || "").toLowerCase().includes(query)
+          );
+        });
+
+        if (headingEl) {
+          headingEl.textContent = state.activeCategory === "الكل" ? "جميع المنتجات" : state.activeCategory;
+        }
+        if (countLabelEl) {
+          countLabelEl.textContent = filtered.length + " منتج";
+        }
+
+        grid.innerHTML = "";
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-2">
+              <p class="text-base font-black text-slate-800">لا توجد منتجات مطابقة للبحث أو القسم الحالي</p>
+              <p class="text-xs text-slate-500">جرّب تغيير القسم أو البحث باسم منتج آخر أو مسح الباركود.</p>
+            </div>
+          `;
+          return;
+        }
+
+        filtered.forEach(function (prod) {
+          const cap = getProductOrderCap(prod);
+          const inCart = state.cart.find(function (c) { return c.id === prod.id; });
+          const currentCartQty = inCart ? inCart.qty : 0;
+          const outOfStock = prod.stock <= 0 || cap <= 0;
+
+          const card = document.createElement("article");
+          card.className = "bg-white border border-slate-200 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between h-full";
+
+          const fallbackImg = getDefaultImageForCategory(prod.category, prod.name);
+
+          card.innerHTML = `
+            <div>
+              <div class="relative aspect-square sm:aspect-[4/3] bg-slate-100 overflow-hidden">
+                <img src="${prod.image || fallbackImg}" alt="${prod.name}" onerror="this.onerror=null;this.src='${fallbackImg}';" class="w-full h-full object-cover" />
+                <span class="hidden sm:inline-block absolute top-2.5 right-2.5 bg-white/90 backdrop-blur text-slate-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-200">
+                  ${prod.category}
+                </span>
+                <span class="absolute top-2 left-2 ${prod.stock > 0 ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"} text-[10px] font-black px-2 py-0.5 rounded-full">
+                  ${prod.stock > 0 ? ("متوفر: " + prod.stock) : "نفد"}
+                </span>
+              </div>
+
+              <div class="p-2.5 sm:p-4 space-y-1.5">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-1">
+                  <h4 class="text-xs sm:text-base font-black text-slate-900 leading-snug line-clamp-2">${prod.name}</h4>
+                  <span class="text-sm sm:text-lg font-black text-emerald-700 shrink-0">${prod.price} ج.م</span>
+                </div>
+
+                <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed line-clamp-2">${prod.description || ""}</p>
+
+                <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] font-bold text-slate-500 pt-0.5">
+                  <span>حد الطلب: <strong class="text-slate-800">${prod.maxOrderQty}</strong></span>
+                  <span class="font-mono truncate max-w-[95px]">${prod.barcode || "-"}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-2.5 sm:px-4 pb-2.5 sm:pb-4 pt-1">
+              ${outOfStock ? `
+                <button type="button" disabled class="w-full bg-slate-200 text-slate-500 py-2 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-black cursor-not-allowed">
+                  غير متاح
+                </button>
+              ` : currentCartQty > 0 ? `
+                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl sm:rounded-2xl p-1">
+                  <button type="button" onclick="changeCartItemQty('${prod.id}', -1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white hover:bg-rose-50 text-slate-900 font-black text-sm shadow-2xs cursor-pointer">-</button>
+                  <div class="text-center leading-none">
+                    <span class="text-[11px] sm:text-xs font-black text-emerald-900 block">${currentCartQty}</span>
+                    <span class="text-[9px] font-bold text-emerald-700">حد ${cap}</span>
+                  </div>
+                  <button type="button" onclick="changeCartItemQty('${prod.id}', 1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-2xs cursor-pointer">+</button>
+                </div>
+              ` : `
+                <button type="button" onclick="addProductToCart('${prod.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 sm:py-2.5 rounded-xl sm:rounded-2xl text-[11px] sm:text-sm font-black shadow-2xs transition active:scale-95 cursor-pointer">
+                  + أضف للسلة
+                </button>
+              `}
+            </div>
+          `;
+
+          grid.appendChild(card);
+        });
+      }
+
+      window.addProductToCart = function (productId) {
+        const prod = state.products.find(function (p) {
+          return p.id === productId;
+        });
+        if (!prod) return;
+
+        const cap = getProductOrderCap(prod);
+        if (cap <= 0) {
+          showToast("هذا المنتج غير متوفر بالمخزون حالياً", "error");
+          return;
+        }
+
+        const existing = state.cart.find(function (item) {
+          return item.id === prod.id;
+        });
+
+        if (existing) {
+          if (existing.qty >= cap) {
+            showToast("الحد الأقصى المسموح به للزبون لهذا الصنف هو " + cap, "error");
+            return;
+          }
+          existing.qty += 1;
+        } else {
+          state.cart.push({
+            id: prod.id,
+            isRecharge: false,
+            name: prod.name,
+            price: prod.price,
+            costPrice: prod.costPrice,
+            qty: 1,
+            image: prod.image
+          });
+        }
+
+        updateHeaderBadges();
+        renderStoreGrid();
+        showToast("تمت إضافة '" + prod.name + "' إلى السلة ✅", "success");
+      };
+
+      window.changeCartItemQty = function (itemId, delta) {
+        const idx = state.cart.findIndex(function (item) {
+          return item.id === itemId;
+        });
+        if (idx === -1) return;
+
+        const item = state.cart[idx];
+        if (delta > 0 && !item.isRecharge) {
+          const prod = state.products.find(function (p) {
+            return p.id === item.id;
+          });
+          const cap = getProductOrderCap(prod);
+          if (item.qty + delta > cap) {
+            showToast("الحد الأقصى المسموح به للزبون هو " + cap, "error");
+            return;
+          }
+        }
+
+        item.qty += delta;
+        if (item.qty <= 0) {
+          state.cart.splice(idx, 1);
+        }
+
+        updateHeaderBadges();
+        renderStoreGrid();
+        renderCartModalContents();
+      };
+
+      function getSelectedPaymentInfo() {
+        return {
+          label: "الدفع عند الاستلام",
+          detail: "الدفع عند الاستلام"
+        };
+      }
+
+      function renderCartModalContents() {
+        const linesContainer = document.getElementById("cart-lines-container");
+        const totalDisplay = document.getElementById("cart-total-display");
+        const summaryForm = document.getElementById("cart-summary-and-form");
+        if (!linesContainer || !totalDisplay) return;
+
+        const subtotal = getCartSubtotal();
+        totalDisplay.textContent = subtotal + " ج.م";
+
+        if (state.cart.length === 0) {
+          linesContainer.innerHTML = `
+            <div class="text-center py-8 space-y-2">
+              <p class="text-base font-black text-slate-800">السلة فارغة حالياً</p>
+              <p class="text-xs text-slate-500">أضف منتجات للبدء في إرسال طلبك.</p>
+            </div>
+          `;
+          if (summaryForm) summaryForm.classList.add("hidden");
+          return;
+        }
+
+        if (summaryForm) summaryForm.classList.remove("hidden");
+        linesContainer.innerHTML = "";
+
+        state.cart.forEach(function (item) {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3";
+          const lineTotal = (Number(item.price) || 0) * (Number(item.qty) || 1);
+
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${item.image}" alt="${item.name}" class="w-12 h-12 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-black text-slate-900 truncate">${item.name}</p>
+                <p class="text-xs font-bold text-emerald-700">${item.price} ج.م × ${item.qty} = <span class="font-black">${lineTotal} ج.م</span></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="changeCartItemQty('${item.id}', -1)" class="w-8 h-8 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 font-black text-sm cursor-pointer">-</button>
+              <span class="w-6 text-center text-xs font-black">${item.qty}</span>
+              <button type="button" onclick="changeCartItemQty('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm cursor-pointer">+</button>
+            </div>
+          `;
+          linesContainer.appendChild(row);
+        });
+      }
+
+      window.openCartModal = function () {
+        renderCartModalContents();
+        const modal = document.getElementById("cart-checkout-modal");
+        if (modal) modal.classList.remove("hidden");
+      };
+
+      window.closeCartModal = function () {
+        const modal = document.getElementById("cart-checkout-modal");
+        if (modal) modal.classList.add("hidden");
+      };
+
+      function playNotificationChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!state.audioContext) state.audioContext = new AudioCtx();
+          if (state.audioContext.state === "suspended") {
+            state.audioContext.resume();
+          }
+
+          const now = state.audioContext.currentTime;
+          const freqs = [660, 880, 1046.5];
+          freqs.forEach(function (f, idx) {
+            const osc = state.audioContext.createOscillator();
+            const gain = state.audioContext.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, now + idx * 0.12);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.12 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.32);
+            osc.connect(gain);
+            gain.connect(state.audioContext.destination);
+            osc.start(now + idx * 0.12);
+            osc.stop(now + idx * 0.12 + 0.34);
+          });
+        } catch (err) {
+          // تجاهل أخطاء الصوت في المتصفحات المقيدة
+        }
+      }
+
+      function publishInstantAlert(titleText, bodyText) {
+        const banner = document.getElementById("live-alert-banner");
+        const bannerText = document.getElementById("live-alert-text");
+        if (bannerText) bannerText.textContent = titleText + " — " + bodyText;
+        if (banner) banner.classList.remove("hidden");
+
+        playNotificationChime();
+
+        if ("Notification" in window && Notification.permission === "granted") {
+          try {
+            new Notification(titleText, { body: bodyText });
+          } catch (err) {}
+        }
+
+        try {
+          fetch("https://ntfy.sh/" + NTFY_TOPIC, {
+            method: "POST",
+            headers: {
+              "Title": "Abu Ghanem Supermarket",
+              "Priority": "high"
+            },
+            body: titleText + " | " + bodyText
+          }).catch(function () {});
+        } catch (err) {}
+      }
+
+      window.dismissLiveAlertBanner = function () {
+        const banner = document.getElementById("live-alert-banner");
+        if (banner) banner.classList.add("hidden");
+      };
+
+      window.openAdminFromBanner = function () {
+        dismissLiveAlertBanner();
+        openAdminLoginOrDashboard("orders");
+      };
+
+      window.requestBrowserNotificationPermission = function () {
+        if (!("Notification" in window)) {
+          showToast("المتصفح لا يدعم إشعارات النظام المباشرة", "info");
+          return;
+        }
+        Notification.requestPermission().then(function (perm) {
+          if (perm === "granted") {
+            showToast("تم تفعيل إشعارات المتصفح بنجاح ✅", "success");
+          } else {
+            showToast("لم يتم منح إذن الإشعارات بعد", "info");
+          }
+        }).catch(function () {});
+      };
+
+      window.testAlertBellAndNotification = function () {
+        publishInstantAlert(
+          "تنبيه تجريبي - سوبر ماركت أبو زياد غانم",
+          "الجرس والتنبيه الفوري يعملان على قناة " + NTFY_TOPIC
+        );
+        showToast("تم تشغيل جرس التنبيه ✅", "success");
+      };
+
+      window.confirmAndSendOrder = function () {
+        if (state.cart.length === 0) {
+          showToast("السلة فارغة", "error");
+          return;
+        }
+
+        const nameInput = document.getElementById("checkout-name");
+        const phoneInput = document.getElementById("checkout-phone");
+        const addressInput = document.getElementById("checkout-address");
+
+        const customerName = (nameInput ? nameInput.value : "").trim();
+        let customerPhone = (phoneInput ? phoneInput.value : "").trim();
+        const customerAddress = (addressInput ? addressInput.value : "").trim();
+
+        if (!customerName) {
+          showToast("من فضلك أدخل اسم الزبون", "error");
+          return;
+        }
+        const phoneDigits = customerPhone
+          .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+          .replace(/\D/g, "");
+        if (phoneDigits.length < 10 || phoneDigits.length > 13) {
+          showToast("من فضلك أدخل رقم هاتف صحيح (مثال: 01012345678)", "error");
+          if (phoneInput) phoneInput.focus();
+          return;
+        }
+        customerPhone = phoneDigits;
+        if (!customerAddress) {
+          showToast("من فضلك أدخل عنوان الزبون", "error");
+          return;
+        }
+
+        // التحقق من توفر الكميات والحد الأقصى قبل الخصم
+        for (let i = 0; i < state.cart.length; i++) {
+          const item = state.cart[i];
+          if (!item.isRecharge) {
+            const prod = state.products.find(function (p) { return p.id === item.id; });
+            const cap = getProductOrderCap(prod);
+            if (!prod || cap <= 0 || item.qty > cap) {
+              showToast("الكمية المطلوبة من '" + item.name + "' تتجاوز المتاح أو الحد الأقصى", "error");
+              return;
+            }
+          }
+        }
+
+        // خصم المخزون للمنتجات العادية
+        state.cart.forEach(function (item) {
+          if (!item.isRecharge) {
+            const prod = state.products.find(function (p) { return p.id === item.id; });
+            if (prod) {
+              prod.stock = Math.max(0, Number(prod.stock) - Number(item.qty));
+            }
+          }
+        });
+
+        const totalAmount = getCartSubtotal();
+        const paymentInfo = getSelectedPaymentInfo();
+        const orderNumber = "ZG-" + String(Date.now()).slice(-6);
+
+        const newOrder = {
+          id: "ord_" + Date.now(),
+          orderNumber: orderNumber,
+          createdAt: new Date().toLocaleString("ar-EG"),
+          customerName: customerName,
+          customerPhone: customerPhone || "غير مسجل",
+          customerAddress: customerAddress,
+          paymentMethod: "cod",
+          paymentLabel: paymentInfo.label,
+          status: "active",
+          totalAmount: totalAmount,
+          items: state.cart.map(function (c) {
+            return {
+              id: c.id,
+              isRecharge: Boolean(c.isRecharge),
+              network: c.network || "",
+              phone: c.phone || "",
+              name: c.name,
+              price: Number(c.price) || 0,
+              costPrice: Number(c.costPrice) || 0,
+              qty: Number(c.qty) || 1
+            };
+          })
+        };
+
+        state.orders.unshift(newOrder);
+        state.cart = [];
+
+        persistProducts();
+        persistOrders();
+        updateHeaderBadges();
+        renderStoreGrid();
+        renderAdminProductsTable();
+        renderSalesReport();
+        renderAdminOrdersList();
+        window.closeCartModal();
+
+        if (nameInput) nameInput.value = "";
+        if (phoneInput) phoneInput.value = "";
+        if (addressInput) addressInput.value = "";
+
+        publishInstantAlert(
+          "طلب جديد - سوبر ماركت أبو زياد غانم (" + orderNumber + ")",
+          "العميل: " + customerName + " • الإجمالي: " + totalAmount + " ج.م • " + paymentInfo.label
+        );
+
+        sendEncryptedOrder(newOrder);
+
+        const linesText = newOrder.items.map(function (item) {
+          if (item.isRecharge) {
+            return "• شحن رصيد | الشبكة: " + item.network + " | الرقم: " + item.phone + " | المبلغ: " + item.price + " ج.م";
+          }
+          return "• " + item.name + " (" + item.qty + " × " + item.price + " = " + (item.qty * item.price) + " ج.م)";
+        }).join("\n");
+
+        const waMessage =
+          "🛒 *طلب جديد - سوبر ماركت أبو زياد غانم*\n" +
+          "رقم الطلب: *" + orderNumber + "*\n" +
+          "العميل: " + customerName + "\n" +
+          "الموبايل: " + (customerPhone || "غير مسجل") + "\n" +
+          "العنوان: " + customerAddress + "\n" +
+          "طريقة الدفع: " + paymentInfo.label + "\n\n" +
+          "*الأصناف:*\n" + linesText + "\n\n" +
+          "*الإجمالي: " + totalAmount + " ج.م*";
+
+        showToast("تم تسجيل الطلب " + orderNumber + " واسترجاع/تحديث المخزون ✅", "success");
+        window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(waMessage), "_blank");
+      };
+
+      function renderMyOrdersList() {
+        const list = document.getElementById("my-orders-list");
+        if (!list) return;
+
+        if (state.orders.length === 0) {
+          list.innerHTML = `
+            <div class="text-center py-8 space-y-1">
+              <p class="text-base font-black text-slate-800">لا توجد طلبات مسجلة بعد</p>
+              <p class="text-xs text-slate-500">ستظهر طلباتك هنا فور إتمام الطلب من السلة.</p>
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = "";
+        state.orders.forEach(function (order) {
+          const isCancelled = order.status === "cancelled";
+          const card = document.createElement("div");
+          card.className = "border " + (isCancelled ? "border-rose-200 bg-rose-50/40" : "border-slate-200 bg-slate-50") + " rounded-2xl p-4 space-y-2.5";
+
+          const itemsHtml = order.items.map(function (it) {
+            return `<li class="text-xs font-bold text-slate-700 flex justify-between">
+              <span>${it.name} × ${it.qty}</span>
+              <span>${it.price * it.qty} ج.م</span>
+            </li>`;
+          }).join("");
+
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-sm font-black text-slate-900">طلب رقم: ${order.orderNumber}</span>
+                <span class="text-[11px] text-slate-500 mr-2">${order.createdAt}</span>
+              </div>
+              <span class="text-xs font-black px-3 py-1 rounded-full ${isCancelled ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"}">
+                ${isCancelled ? "ملغي (تم إرجاع المخزون)" : "نشط"}
+              </span>
+            </div>
+
+            <ul class="space-y-1 bg-white border border-slate-200/80 rounded-xl p-2.5">${itemsHtml}</ul>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="text-xs font-extrabold text-slate-800">
+                الإجمالي: <span class="text-emerald-700 font-black">${order.totalAmount} ج.م</span> • ${order.paymentLabel}
+              </div>
+              ${!isCancelled ? `
+                <button type="button" onclick="cancelCustomerOrder('${order.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-black cursor-pointer">
+                  إلغاء الطلب وإرجاع المخزون
+                </button>
+              ` : ""}
+            </div>
+          `;
+          list.appendChild(card);
+        });
+      }
+
+      window.openMyOrdersModal = function () {
+        renderMyOrdersList();
+        const modal = document.getElementById("my-orders-modal");
+        if (modal) modal.classList.remove("hidden");
+      };
+
+      window.closeMyOrdersModal = function () {
+        const modal = document.getElementById("my-orders-modal");
+        if (modal) modal.classList.add("hidden");
+      };
+
+      window.cancelCustomerOrder = function (orderId) {
+        const order = state.orders.find(function (o) {
+          return o.id === orderId;
+        });
+        if (!order || order.status === "cancelled") return;
+
+        order.status = "cancelled";
+        order.cancelledAt = new Date().toLocaleString("ar-EG");
+
+        order.items.forEach(function (it) {
+          if (!it.isRecharge) {
+            const prod = state.products.find(function (p) { return p.id === it.id; });
+            if (prod) {
+              prod.stock = Number(prod.stock) + (Number(it.qty) || 0);
+            }
+          }
+        });
+
+        persistProducts();
+        autoPushCatalog();
+        persistOrders();
+        updateHeaderBadges();
+        renderStoreGrid();
+        renderMyOrdersList();
+        renderAdminProductsTable();
+        renderSalesReport();
+        renderAdminOrdersList();
+
+        showToast("تم إلغاء الطلب " + order.orderNumber + " وإرجاع المخزون تلقائياً ✅", "info");
+
+        const cancelWaText =
+          "❌ *إلغاء طلب - سوبر ماركت أبو زياد غانم*\n" +
+          "تم إلغاء الطلب رقم: *" + order.orderNumber + "*\n" +
+          "اسم العميل: " + order.customerName;
+
+        window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(cancelWaText), "_blank");
+      };
+
+      // --- إدارة الدخول واللوحة ---
+      function revealAdminSection(tabName) {
+        state.isAdminLoggedIn = true;
+        state.activeAdminTab = tabName || "products";
+
+        const dash = document.getElementById("admin-dashboard-section");
+        const quickBar = document.getElementById("admin-quick-bar");
+        const pill = document.getElementById("admin-status-pill");
+
+        if (dash) dash.classList.remove("hidden");
+        if (quickBar) quickBar.classList.remove("hidden");
+        if (pill) {
+          pill.textContent = "مفتوح";
+          pill.className = "bg-amber-300 text-slate-950 text-[10px] px-1.5 py-0.5 rounded-md font-black";
+        }
+
+        switchAdminTab(state.activeAdminTab);
+        renderAdminProductsTable();
+        renderSalesReport();
+        renderAdminOrdersList();
+        loadCloudFormFromState();
+        ensureOrderKeys().then(function (ok) {
+          setOrderRecvStatus(ok ? "استقبال الطلبات التلقائي شغّال." : "المتصفح لا يدعم تشفير الطلبات.");
+          pollIncomingOrders(false);
+        });
+
+        if (dash && dash.scrollIntoView) {
+          dash.style.scrollMarginTop = "110px";
+          setTimeout(function () { dash.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+        }
+      }
+
+      window.openAdminLoginOrDashboard = function (tabName) {
+        state.pendingAdminTab = tabName || "products";
+        if (state.isAdminLoggedIn) {
+          revealAdminSection(state.pendingAdminTab);
+          return;
+        }
+        const modal = document.getElementById("admin-login-modal");
+        const input = document.getElementById("admin-pin-code-input");
+        if (modal) modal.classList.remove("hidden");
+        if (input) {
+          input.value = "";
+          setTimeout(function () { input.focus(); }, 60);
+        }
+      };
+
+      window.closeAdminLoginModal = function () {
+        const modal = document.getElementById("admin-login-modal");
+        if (modal) modal.classList.add("hidden");
+      };
+
+      window.submitAdminLogin = function () {
+        const input = document.getElementById("admin-pin-code-input");
+        const entered = (input ? input.value : "").trim();
+        if (entered === state.adminPin) {
+          window.closeAdminLoginModal();
+          revealAdminSection(state.pendingAdminTab);
+          showToast("تم فتح لوحة إدارة سوبر ماركت أبو زياد غانم ✅", "success");
+        } else {
+          showToast("رمز الدخول غير صحيح", "error");
+        }
+      };
+
+      window.logoutAdminSession = function () {
+        state.isAdminLoggedIn = false;
+        const dash = document.getElementById("admin-dashboard-section");
+        const quickBar = document.getElementById("admin-quick-bar");
+        const pill = document.getElementById("admin-status-pill");
+        if (dash) dash.classList.add("hidden");
+        if (quickBar) quickBar.classList.add("hidden");
+        if (pill) {
+          pill.textContent = "PIN";
+          pill.className = "bg-emerald-500 text-slate-950 text-[10px] px-1.5 py-0.5 rounded-md font-black";
+        }
+        showToast("تم إغلاق جلسة الإدارة", "info");
+      };
+
+      window.switchAdminTab = function (tabName) {
+        state.activeAdminTab = tabName;
+        const panels = {
+          products: document.getElementById("admin-panel-products"),
+          accounting: document.getElementById("admin-panel-accounting"),
+          orders: document.getElementById("admin-panel-orders"),
+          settings: document.getElementById("admin-panel-settings")
+        };
+        Object.keys(panels).forEach(function (k) {
+          if (panels[k]) panels[k].classList.toggle("hidden", k !== tabName);
+          const btn = document.getElementById("admin-tab-btn-" + k);
+          if (btn) {
+            btn.className = (k === tabName
+              ? "admin-tab-btn bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap cursor-pointer"
+              : "admin-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap cursor-pointer");
+          }
+        });
+
+        if (tabName === "accounting") renderSalesReport();
+        if (tabName === "orders") renderAdminOrdersList();
+        if (tabName === "products") renderAdminProductsTable();
+      };
+
+      // --- إدارة المنتجات والمخزون والباركود ---
+      window.updateLiveProfitPreview = function () {
+        const cost = Number(document.getElementById("edit-prod-cost").value) || 0;
+        const price = Number(document.getElementById("edit-prod-price").value) || 0;
+        const profit = price - cost;
+        const el = document.getElementById("live-unit-profit-display");
+        if (el) {
+          el.textContent = profit.toFixed(2).replace(/\.00$/, "") + " ج.م";
+          el.className = profit >= 0 ? "text-sm font-black text-emerald-700" : "text-sm font-black text-rose-600";
+        }
+      };
+
+      function setFormImagePreview(dataOrUrl, statusNote) {
+        state.currentFormImageData = dataOrUrl;
+        const img = document.getElementById("edit-prod-img-preview");
+        const statusEl = document.getElementById("edit-prod-img-status");
+        if (img) img.src = dataOrUrl;
+        if (statusEl && statusNote) statusEl.textContent = statusNote;
+      }
+
+      window.applyPresetIconImage = function (emoji, badgeLabel) {
+        const nameVal = (document.getElementById("edit-prod-name").value || "").trim() || badgeLabel;
+        const svgData = createSvgDataImage(nameVal, emoji, "#f0fdf4", "#15803d");
+        const urlInput = document.getElementById("edit-prod-img-url");
+        if (urlInput) urlInput.value = "";
+        setFormImagePreview(svgData, "تم اختيار أيقونة جاهزة (" + emoji + ").");
+      };
+
+      window.handleExternalUrlPreview = function () {
+        const urlInput = document.getElementById("edit-prod-img-url");
+        const url = (urlInput ? urlInput.value : "").trim();
+        if (url) {
+          setFormImagePreview(url, "تم تعيين رابط صورة خارجي.");
+        }
+      };
+
+      window.handlePhoneImageUpload = function (event) {
+        const file = event && event.target && event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const maxSide = 480;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w > h) {
+                  h = Math.round((h * maxSide) / w);
+                  w = maxSide;
+                } else {
+                  w = Math.round((w * maxSide) / h);
+                  h = maxSide;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressed = canvas.toDataURL("image/jpeg", 0.72);
+              const kb = Math.round((compressed.length * 3) / 4 / 1024);
+              const urlInput = document.getElementById("edit-prod-img-url");
+              if (urlInput) urlInput.value = "";
+              setFormImagePreview(compressed, "تم ضغط صورة الهاتف بنجاح (~" + kb + " ك.ب).");
+            } catch (err) {
+              setFormImagePreview(e.target.result, "تم تحميل الصورة.");
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      window.openAddProductModal = function () {
+        document.getElementById("product-form-modal-title").textContent = "إضافة منتج جديد";
+        document.getElementById("edit-prod-id").value = "";
+        document.getElementById("edit-prod-name").value = "";
+        document.getElementById("edit-prod-category").value = "البقالة الأساسية";
+        document.getElementById("edit-prod-cost").value = "10";
+        document.getElementById("edit-prod-price").value = "15";
+        document.getElementById("edit-prod-stock").value = "20";
+        document.getElementById("edit-prod-max-order").value = "5";
+        document.getElementById("edit-prod-barcode").value = String(Math.floor(6221000000 + Math.random() * 8999999));
+        document.getElementById("edit-prod-img-url").value = "";
+        document.getElementById("edit-prod-desc").value = "";
+        updateLiveProfitPreview();
+        setFormImagePreview(getDefaultImageForCategory("البقالة الأساسية", "منتج جديد"), "صورة افتراضية قابلة للتغيير.");
+        document.getElementById("product-form-modal").classList.remove("hidden");
+      };
+
+      window.openEditProductModal = function (productId) {
+        const prod = state.products.find(function (p) { return p.id === productId; });
+        if (!prod) return;
+
+        document.getElementById("product-form-modal-title").textContent = "تعديل المنتج: " + prod.name;
+        document.getElementById("edit-prod-id").value = prod.id;
+        document.getElementById("edit-prod-name").value = prod.name;
+        document.getElementById("edit-prod-category").value = prod.category;
+        document.getElementById("edit-prod-cost").value = String(prod.costPrice || 0);
+        document.getElementById("edit-prod-price").value = String(prod.price);
+        document.getElementById("edit-prod-stock").value = String(prod.stock);
+        document.getElementById("edit-prod-max-order").value = String(prod.maxOrderQty || 5);
+        document.getElementById("edit-prod-barcode").value = prod.barcode || "";
+        document.getElementById("edit-prod-img-url").value = /^https?:\/\//i.test(prod.image) ? prod.image : "";
+        document.getElementById("edit-prod-desc").value = prod.description || "";
+        updateLiveProfitPreview();
+        setFormImagePreview(prod.image || getDefaultImageForCategory(prod.category, prod.name), "الصورة الحالية للمنتج.");
+        document.getElementById("product-form-modal").classList.remove("hidden");
+      };
+
+      window.closeProductFormModal = function () {
+        const modal = document.getElementById("product-form-modal");
+        if (modal) modal.classList.add("hidden");
+      };
+
+      window.handleSaveProductForm = function (event) {
+        event.preventDefault();
+        const existingId = (document.getElementById("edit-prod-id").value || "").trim();
+        const nameVal = (document.getElementById("edit-prod-name").value || "").trim();
+        const categoryVal = document.getElementById("edit-prod-category").value;
+        const costVal = Math.max(0, Number(document.getElementById("edit-prod-cost").value) || 0);
+        const priceVal = Math.max(0.5, Number(document.getElementById("edit-prod-price").value) || 1);
+        const stockVal = Math.max(0, parseInt(document.getElementById("edit-prod-stock").value, 10) || 0);
+        const maxOrderVal = Math.max(1, parseInt(document.getElementById("edit-prod-max-order").value, 10) || 5);
+        const barcodeVal = (document.getElementById("edit-prod-barcode").value || "").trim() || String(Math.floor(6221000000 + Math.random() * 8999999));
+        const descVal = (document.getElementById("edit-prod-desc").value || "").trim() || "منتج متوفر في سوبر ماركت أبو زياد غانم";
+        const urlInputVal = (document.getElementById("edit-prod-img-url").value || "").trim();
+
+        if (!nameVal) {
+          showToast("اسم المنتج مطلوب", "error");
+          return;
+        }
+
+        const finalImage = urlInputVal || state.currentFormImageData || getDefaultImageForCategory(categoryVal, nameVal);
+
+        if (existingId) {
+          const idx = state.products.findIndex(function (p) { return p.id === existingId; });
+          if (idx !== -1) {
+            state.products[idx] = Object.assign({}, state.products[idx], {
+              name: nameVal,
+              category: categoryVal,
+              costPrice: costVal,
+              price: priceVal,
+              stock: stockVal,
+              maxOrderQty: maxOrderVal,
+              barcode: barcodeVal,
+              description: descVal,
+              image: finalImage
+            });
+          }
+        } else {
+          state.products.unshift({
+            id: "p_" + Date.now(),
+            name: nameVal,
+            category: categoryVal,
+            costPrice: costVal,
+            price: priceVal,
+            stock: stockVal,
+            maxOrderQty: maxOrderVal,
+            barcode: barcodeVal,
+            description: descVal,
+            image: finalImage
+          });
+        }
+
+        persistProducts();
+        autoPushCatalog();
+        renderStoreGrid();
+        renderAdminProductsTable();
+        renderSalesReport();
+        window.closeProductFormModal();
+        showToast("تم حفظ '" + nameVal + "' بنجاح ✅", "success");
+      };
+
+      window.deleteProductById = function (productId) {
+        const idx = state.products.findIndex(function (p) { return p.id === productId; });
+        if (idx === -1) return;
+        const removedName = state.products[idx].name;
+        state.products.splice(idx, 1);
+        persistProducts();
+        autoPushCatalog();
+        renderStoreGrid();
+        renderAdminProductsTable();
+        renderSalesReport();
+        showToast("تم حذف '" + removedName + "'", "info");
+      };
+
+      window.resetCatalogToEmbeddedSnapshot = function () {
+        state.products = SHARED_CATALOG_SNAPSHOT.products.map(function (item) {
+          return Object.assign({}, item);
+        });
+        persistProducts();
+        autoPushCatalog();
+        renderStoreGrid();
+        renderAdminProductsTable();
+        renderSalesReport();
+        showToast("تمت استعادة الكتالوج المدمج الأساسي ✅", "info");
+      };
+
+      function renderAdminProductsTable() {
+        const tbody = document.getElementById("admin-products-tbody");
+        if (!tbody) return;
+
+        const q = ((document.getElementById("admin-product-search") || {}).value || "").trim().toLowerCase();
+        const rows = state.products.filter(function (p) {
+          if (!q) return true;
+          return (
+            String(p.name).toLowerCase().includes(q) ||
+            String(p.barcode || "").toLowerCase().includes(q) ||
+            String(p.category || "").toLowerCase().includes(q)
+          );
+        });
+
+        tbody.innerHTML = "";
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-500 font-bold">لا توجد منتجات مطابقة</td></tr>`;
+          return;
+        }
+
+        rows.forEach(function (p) {
+          const unitProfit = (Number(p.price) || 0) - (Number(p.costPrice) || 0);
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-slate-50";
+          tr.innerHTML = `
+            <td class="p-3">
+              <div class="flex items-center gap-2.5">
+                <img src="${p.image}" alt="${p.name}" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0" />
+                <span class="font-extrabold text-slate-900">${p.name}</span>
+              </div>
+            </td>
+            <td class="p-3 font-bold text-slate-600">${p.category}</td>
+            <td class="p-3 font-bold text-slate-700">${p.costPrice || 0} ج.م</td>
+            <td class="p-3 font-black text-emerald-700">${p.price} ج.م</td>
+            <td class="p-3 font-black ${unitProfit >= 0 ? "text-amber-700" : "text-rose-600"}">${unitProfit} ج.م</td>
+            <td class="p-3 font-black ${p.stock > 0 ? "text-slate-900" : "text-rose-600"}">${p.stock}</td>
+            <td class="p-3 font-bold text-slate-700">${p.maxOrderQty}</td>
+            <td class="p-3 font-mono text-xs text-slate-600">${p.barcode || "-"}</td>
+            <td class="p-3">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openEditProductModal('${p.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer">تعديل</button>
+                <button type="button" onclick="deleteProductById('${p.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer">حذف</button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // --- المحاسبة والأرباح ---
+      function renderSalesReport() {
+        const salesEl = document.getElementById("acc-total-sales");
+        const costEl = document.getElementById("acc-total-cost");
+        const profitEl = document.getElementById("acc-net-profit");
+        const summaryEl = document.getElementById("acc-orders-summary");
+        const topListEl = document.getElementById("top-profitable-items-list");
+        if (!salesEl || !costEl || !profitEl || !summaryEl || !topListEl) return;
+
+        // إحصائيات المخزن
+        let stockUnits = 0, stockCostValue = 0, stockSellValue = 0, outOfStock = 0;
+        (state.products || []).forEach(function (p) {
+          const st = Math.max(0, Number(p.stock) || 0);
+          stockUnits += st;
+          stockCostValue += st * (Number(p.costPrice) || 0);
+          stockSellValue += st * (Number(p.price) || 0);
+          if (st === 0) outOfStock += 1;
+        });
+        const round2 = function (n) { return Math.round(n * 100) / 100; };
+        const setTxt = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        setTxt("acc-products-count", String((state.products || []).length));
+        setTxt("acc-out-of-stock", outOfStock > 0 ? ("منها " + outOfStock + " نفد من المخزن") : "كلها متوفرة");
+        setTxt("acc-stock-units", String(stockUnits));
+        setTxt("acc-stock-cost-value", round2(stockCostValue) + " ج.م");
+        setTxt("acc-stock-sell-value", round2(stockSellValue) + " ج.م");
+        setTxt("acc-stock-expected-profit", "الربح المتوقع: " + round2(stockSellValue - stockCostValue) + " ج.م");
+
+        let totalSales = 0;
+        let totalCost = 0;
+        let activeCount = 0;
+        let cancelledCount = 0;
+        const itemProfitMap = {};
+
+        state.orders.forEach(function (ord) {
+          if (ord.status === "cancelled") {
+            cancelledCount += 1;
+            return;
+          }
+          activeCount += 1;
+          totalSales += Number(ord.totalAmount) || 0;
+
+          (ord.items || []).forEach(function (it) {
+            const qty = Number(it.qty) || 1;
+            const sell = Number(it.price) || 0;
+            const cost = it.isRecharge ? sell : (Number(it.costPrice) || 0);
+            const lineCost = cost * qty;
+            const lineProfit = (sell - cost) * qty;
+            totalCost += lineCost;
+
+            if (!it.isRecharge) {
+              if (!itemProfitMap[it.name]) {
+                itemProfitMap[it.name] = { name: it.name, qty: 0, profit: 0, revenue: 0 };
+              }
+              itemProfitMap[it.name].qty += qty;
+              itemProfitMap[it.name].profit += lineProfit;
+              itemProfitMap[it.name].revenue += sell * qty;
+            }
+          });
+        });
+
+        const netProfit = totalSales - totalCost;
+        salesEl.textContent = totalSales + " ج.م";
+        costEl.textContent = totalCost + " ج.م";
+        profitEl.textContent = netProfit + " ج.م";
+        summaryEl.textContent = activeCount + " نشط / " + cancelledCount + " ملغي";
+
+        const sortedItems = Object.values(itemProfitMap).sort(function (a, b) {
+          return b.profit - a.profit;
+        });
+
+        if (sortedItems.length === 0) {
+          topListEl.innerHTML = `<p class="text-xs text-slate-500 font-bold">لا توجد مبيعات منتجات مؤكدة بعد لعرض الأكثر ربحية.</p>`;
+          return;
+        }
+
+        topListEl.innerHTML = "";
+        sortedItems.slice(0, 6).forEach(function (entry, idx) {
+          const div = document.createElement("div");
+          div.className = "flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-extrabold";
+          div.innerHTML = `
+            <span>${idx + 1}. ${entry.name} <span class="text-slate-500 font-semibold">(مباع: ${entry.qty})</span></span>
+            <span class="text-emerald-700 font-black">ربح: ${entry.profit} ج.م</span>
+          `;
+          topListEl.appendChild(div);
+        });
+      }
+
+      // --- سجل الطلبات في الإدارة ---
+      function renderAdminOrdersList() {
+        const container = document.getElementById("admin-orders-list");
+        if (!container) return;
+
+        if (state.orders.length === 0) {
+          container.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-xs font-bold text-slate-500">لا توجد طلبات مسجلة حتى الآن.</div>`;
+          return;
+        }
+
+        container.innerHTML = "";
+        state.orders.forEach(function (order) {
+          const isCancelled = order.status === "cancelled";
+          const div = document.createElement("div");
+          div.className = "border " + (isCancelled ? "border-rose-200 bg-rose-50/40" : "border-slate-200 bg-slate-50") + " rounded-2xl p-4 space-y-2";
+
+          const lines = (order.items || []).map(function (it) {
+            return `<div class="flex justify-between text-xs font-bold text-slate-700">
+              <span>${it.name} × ${it.qty}</span>
+              <span>${it.price * it.qty} ج.م</span>
+            </div>`;
+          }).join("");
+
+          div.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-black text-slate-900">
+                ${order.orderNumber} <span class="text-xs font-semibold text-slate-500">(${order.createdAt})</span>
+              </div>
+              <span class="text-xs font-black px-3 py-1 rounded-full ${isCancelled ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"}">
+                ${isCancelled ? "ملغي" : (ORDER_STAGE_LABELS[order.stage || "new"] || "جديد")}
+              </span>
+            </div>
+            <div class="text-xs text-slate-700 space-y-0.5">
+              <p><strong>العميل:</strong> ${order.customerName} (${order.customerPhone})</p>
+              <p><strong>العنوان:</strong> ${order.customerAddress}</p>
+              <p><strong>الدفع:</strong> ${order.paymentLabel}</p>
+            </div>
+            ${!isCancelled ? `<div class="flex flex-wrap gap-2">
+              ${ORDER_STAGE_NEXT_BTN[order.stage || "new"] ? `<button type="button" onclick="advanceOrderStage('${order.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer">${ORDER_STAGE_NEXT_BTN[order.stage || "new"]}</button>` : ""}
+              <button type="button" onclick="notifyCustomerStage('${order.id}')" class="bg-green-100 hover:bg-green-200 text-green-800 border border-green-300 px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer">💬 أبلغ الزبون على واتساب</button>
+            </div>` : ""}
+            <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1 text-xs">
+              ${lines}
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-sm font-black text-emerald-800">الإجمالي: ${order.totalAmount} ج.م</span>
+              ${!isCancelled ? `
+                <button type="button" onclick="cancelCustomerOrder('${order.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer">
+                  إلغاء الطلب وإرجاع المخزون
+                </button>
+              ` : ""}
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      // --- استقبال الطلبات تلقائياً (مشفّرة) وتتبع حالة الطلب ---
+      const ORDER_STAGES = ["new", "confirmed", "preparing", "shipped", "delivered"];
+      const ORDER_STAGE_LABELS = { new: "جديد", confirmed: "تم التأكيد", preparing: "جاري التجهيز", shipped: "تم الشحن", delivered: "تم التسليم" };
+      const ORDER_STAGE_NEXT_BTN = { new: "✅ تأكيد الطلب", confirmed: "📦 بدء التجهيز", preparing: "🚚 تم الشحن", shipped: "🏠 تم التسليم" };
+      let ordersPolling = false;
+
+      function bytesToB64(buf) {
+        const b = new Uint8Array(buf);
+        let bin = "";
+        for (let i = 0; i < b.length; i += 0x8000) {
+          bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+        }
+        return btoa(bin);
+      }
+
+      function b64ToBytes(str) {
+        const bin = atob(str);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function cleanText(v, max) {
+        return String(v == null ? "" : v).replace(/[<>"'`&]/g, " ").trim().slice(0, max || 120);
+      }
+
+      function setOrderRecvStatus(text) {
+        const el = document.getElementById("order-recv-status-text");
+        if (el) el.textContent = text;
+      }
+
+      function hasOrderPrivateKey() {
+        return !!safeReadJson(STORAGE_KEYS.orderPriv, null);
+      }
+
+      // جهاز الإدارة بس بيعمل مفتاحين: الخاص يفضل عنده، والعام بيتنشر مع الكتالوج
+      function ensureOrderKeys() {
+        if (!window.crypto || !crypto.subtle) return Promise.resolve(false);
+        if (hasOrderPrivateKey() && state.orderPublicKey) return Promise.resolve(true);
+        return crypto.subtle.generateKey(
+          { name: "RSA-OAEP", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+          true, ["encrypt", "decrypt"]
+        ).then(function (pair) {
+          return Promise.all([crypto.subtle.exportKey("jwk", pair.publicKey), crypto.subtle.exportKey("jwk", pair.privateKey)]);
+        }).then(function (jwks) {
+          safeWriteJson(STORAGE_KEYS.orderPub, jwks[0]);
+          safeWriteJson(STORAGE_KEYS.orderPriv, jwks[1]);
+          state.orderPublicKey = jwks[0];
+          autoPushCatalog();
+          return true;
+        }).catch(function () { return false; });
+      }
+
+      function compactOrderForSend(order, nameMax) {
+        return {
+          i: order.id, n: order.orderNumber, t: order.createdAt,
+          cn: order.customerName, cp: order.customerPhone, ca: order.customerAddress, pl: order.paymentLabel,
+          it: (order.items || []).filter(function (x) { return !x.isRecharge; }).map(function (x) {
+            return [x.id, String(x.name).slice(0, nameMax), x.qty, x.price];
+          })
+        };
+      }
+
+      // الزبون: تشفير الطلب بالمفتاح العام وإرساله، ومحدش غير موبايل الإدارة يقدر يفتحه
+      function sendEncryptedOrder(order) {
+        const pubJwk = state.orderPublicKey;
+        if (!pubJwk || !window.crypto || !crypto.subtle) return Promise.resolve(false);
+        let pubKey, aesKey, iv;
+        return crypto.subtle.importKey("jwk", pubJwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"])
+          .then(function (k) {
+            pubKey = k;
+            return crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
+          })
+          .then(function (k) {
+            aesKey = k;
+            iv = crypto.getRandomValues(new Uint8Array(12));
+            let bytes = new TextEncoder().encode(JSON.stringify(compactOrderForSend(order, 40)));
+            if (bytes.length > 2400) bytes = new TextEncoder().encode(JSON.stringify(compactOrderForSend(order, 16)));
+            return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, aesKey, bytes);
+          })
+          .then(function (ct) {
+            return crypto.subtle.exportKey("raw", aesKey).then(function (raw) {
+              return crypto.subtle.encrypt({ name: "RSA-OAEP" }, pubKey, raw).then(function (wrapped) {
+                const envelope = JSON.stringify({ v: 1, k: bytesToB64(wrapped), iv: bytesToB64(iv), d: bytesToB64(ct) });
+                if (envelope.length > 3900) return false;
+                return fetch("https://ntfy.sh/" + NTFY_DATA_TOPIC, { method: "POST", body: envelope }).then(function () { return true; });
+              });
+            });
+          })
+          .catch(function () { return false; });
+      }
+
+      function decryptEnvelope(privKey, message) {
+        let env;
+        try { env = JSON.parse(message); } catch (e) { return Promise.reject(e); }
+        if (!env || env.v !== 1) return Promise.reject(new Error("bad-envelope"));
+        return crypto.subtle.decrypt({ name: "RSA-OAEP" }, privKey, b64ToBytes(env.k))
+          .then(function (raw) { return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["decrypt"]); })
+          .then(function (aes) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(env.iv) }, aes, b64ToBytes(env.d)); })
+          .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+      }
+
+      // الأسعار بتتحسب من كتالوج الإدارة مش من اللي بعته الزبون
+      function importRemoteOrder(o) {
+        if (!o || typeof o.i !== "string" || !Array.isArray(o.it) || o.it.length === 0 || o.it.length > 60) return false;
+        const oid = cleanText(o.i, 40);
+        if (!oid || state.orders.some(function (x) { return x.id === oid; })) return false;
+
+        let total = 0;
+        const items = [];
+        o.it.forEach(function (row) {
+          if (!Array.isArray(row)) return;
+          const id = cleanText(row[0], 60);
+          const qty = Math.max(1, Math.min(999, parseInt(row[2], 10) || 1));
+          const prod = state.products.find(function (p) { return p.id === id; });
+          const price = prod ? (Number(prod.price) || 0) : Math.max(0, Math.min(100000, Number(row[3]) || 0));
+          const cost = prod ? (Number(prod.costPrice) || 0) : 0;
+          const name = prod ? prod.name : cleanText(row[1], 60);
+          if (prod) prod.stock = Math.max(0, (Number(prod.stock) || 0) - qty);
+          total += price * qty;
+          items.push({ id: id, isRecharge: false, network: "", phone: "", name: name, price: price, costPrice: cost, qty: qty });
+        });
+        if (items.length === 0) return false;
+
+        state.orders.unshift({
+          id: oid,
+          orderNumber: cleanText(o.n, 20) || ("ZG-" + oid.slice(-6)),
+          createdAt: cleanText(o.t, 40) || new Date().toLocaleString("ar-EG"),
+          customerName: cleanText(o.cn, 60) || "زبون",
+          customerPhone: cleanText(o.cp, 20),
+          customerAddress: cleanText(o.ca, 160),
+          paymentMethod: "cod",
+          paymentLabel: cleanText(o.pl, 40) || "الدفع عند الاستلام",
+          status: "active",
+          stage: "new",
+          source: "online",
+          totalAmount: total,
+          items: items
+        });
+        return true;
+      }
+
+      function finishOrderImport(count) {
+        persistProducts();
+        persistOrders();
+        updateHeaderBadges();
+        renderStoreGrid();
+        renderAdminProductsTable();
+        renderSalesReport();
+        renderAdminOrdersList();
+        autoPushCatalog();
+        try { playNotificationChime(); } catch (e) {}
+        showToast("وصل " + count + " طلب جديد 🛒", "success");
+      }
+
+      window.pollIncomingOrders = function (showFeedback) {
+        const privJwk = safeReadJson(STORAGE_KEYS.orderPriv, null);
+        if (!privJwk || !window.crypto || !crypto.subtle || ordersPolling) return Promise.resolve();
+        ordersPolling = true;
+
+        function load(sinceVal) {
+          return fetch("https://ntfy.sh/" + NTFY_DATA_TOPIC + "/json?poll=1&since=" + encodeURIComponent(sinceVal), { cache: "no-store" })
+            .then(function (res) {
+              if (!res.ok) {
+                if (sinceVal !== "all") return load("all");
+                throw new Error("HTTP " + res.status);
+              }
+              return res.text();
+            });
+        }
+
+        return crypto.subtle.importKey("jwk", privJwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"])
+          .then(function (privKey) {
+            const since = safeReadJson(STORAGE_KEYS.lastNtfy, "") || "all";
+            return load(since).then(function (text) {
+              const events = String(text || "").split("\n").map(function (l) {
+                try { return JSON.parse(l); } catch (e) { return null; }
+              }).filter(function (e) { return e && e.event === "message" && e.message; });
+
+              let chain = Promise.resolve(0);
+              events.forEach(function (ev) {
+                chain = chain.then(function (count) {
+                  return decryptEnvelope(privKey, ev.message)
+                    .then(function (data) { return importRemoteOrder(data) ? count + 1 : count; })
+                    .catch(function () { return count; })
+                    .then(function (c) {
+                      if (ev.id) safeWriteJson(STORAGE_KEYS.lastNtfy, ev.id);
+                      return c;
+                    });
+                });
+              });
+              return chain;
+            });
+          })
+          .then(function (count) {
+            ordersPolling = false;
+            if (count > 0) finishOrderImport(count);
+            setOrderRecvStatus("استقبال الطلبات التلقائي شغّال. آخر فحص: " + new Date().toLocaleTimeString("ar-EG"));
+            if (showFeedback && count === 0) showToast("مفيش طلبات جديدة دلوقتي", "info");
+          })
+          .catch(function () {
+            ordersPolling = false;
+            setOrderRecvStatus("تعذر فحص الطلبات الآن، هيحاول تاني تلقائياً.");
+            if (showFeedback) showToast("تعذر جلب الطلبات الآن، جرّب بعد شوية", "error");
+          });
+      };
+
+      window.advanceOrderStage = function (orderId) {
+        const order = state.orders.find(function (o) { return o.id === orderId; });
+        if (!order || order.status === "cancelled") return;
+        const idx = ORDER_STAGES.indexOf(order.stage || "new");
+        if (idx < 0 || idx >= ORDER_STAGES.length - 1) return;
+        order.stage = ORDER_STAGES[idx + 1];
+        persistOrders();
+        renderAdminOrdersList();
+        showToast("حالة الطلب " + order.orderNumber + ": " + ORDER_STAGE_LABELS[order.stage], "success");
+      };
+
+      function toWaNumber(phone) {
+        let d = String(phone || "").replace(/\D/g, "");
+        if (d.indexOf("00") === 0) d = d.slice(2);
+        if (d.indexOf("0") === 0) d = "20" + d.slice(1);
+        return d;
+      }
+
+      window.notifyCustomerStage = function (orderId) {
+        const order = state.orders.find(function (o) { return o.id === orderId; });
+        if (!order) return;
+        const num = toWaNumber(order.customerPhone);
+        if (num.length < 11) {
+          showToast("رقم الزبون غير مسجل في هذا الطلب", "error");
+          return;
+        }
+        const stage = order.stage || "new";
+        const head = "سوبر ماركت أبو زياد غانم\nطلبك رقم " + order.orderNumber + "\n";
+        const msgs = {
+          new: "استلمنا طلبك وجاري مراجعته 🛒",
+          confirmed: "✅ تم تأكيد طلبك، والإجمالي " + order.totalAmount + " ج.م",
+          preparing: "📦 طلبك جاري تجهيزه الآن",
+          shipped: "🚚 طلبك خرج للتوصيل وهيوصلك قريباً. المطلوب عند الاستلام: " + order.totalAmount + " ج.م",
+          delivered: "🏠 تم تسليم طلبك. شكراً لتعاملك معنا ❤️"
+        };
+        window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(head + msgs[stage]), "_blank");
+      };
+
+      // --- تغيير الرمز السري ---
+      window.saveNewAdminPin = function () {
+        const input = document.getElementById("new-admin-pin-input");
+        const val = (input ? input.value : "").trim();
+        if (!/^\d{4,8}$/.test(val)) {
+          showToast("أدخل رمزاً مكوناً من 4 إلى 8 أرقام فقط", "error");
+          return;
+        }
+        state.adminPin = val;
+        persistPin();
+        updateHeaderBadges();
+        if (input) input.value = "";
+        showToast("تم تحديث رمز دخول الإدارة بنجاح ✅", "success");
+      };
+
+      // --- نشر الأصناف للزبائن عبر ملف catalog.json في نفس الريبو ---
+      const CATALOG_FILE = "catalog.json";
+      let pushTimer = null;
+      let pushChain = Promise.resolve();
+
+      function getRepoInfo() {
+        const manual = (state.cloudConfig.repo || "").trim().replace(/^\/+|\/+$/g, "");
+        if (/^[^\/\s]+\/[^\/\s]+$/.test(manual)) {
+          const p = manual.split("/");
+          return { owner: p[0], repo: p[1] };
+        }
+        const m = window.location.hostname.match(/^([^.]+)\.github\.io$/i);
+        if (!m) return null;
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        const first = parts[0] || "";
+        const repo = (!first || /\.html?$/i.test(first)) ? window.location.hostname : first;
+        return { owner: m[1], repo: repo };
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        }
+        return btoa(bin);
+      }
+
+      function setCloudStatus(text) {
+        const el = document.getElementById("cloud-sync-status-text");
+        if (el) el.textContent = text;
+      }
+
+      function loadCloudFormFromState() {
+        const tk = document.getElementById("cloud-token-input");
+        const rp = document.getElementById("cloud-repo-input");
+        if (tk) tk.value = state.cloudConfig.token || "";
+        if (rp) rp.value = state.cloudConfig.repo || "";
+        if (state.cloudConfig.token) {
+          setCloudStatus("الحالة: المفتاح محفوظ، أي تعديل هتعمله بيتنشر للزبائن تلقائياً.");
+        }
+      }
+
+      window.saveCloudSyncSettings = function () {
+        const tk = document.getElementById("cloud-token-input");
+        const rp = document.getElementById("cloud-repo-input");
+        state.cloudConfig = {
+          token: tk ? tk.value.trim() : "",
+          repo: rp ? rp.value.trim() : ""
+        };
+        persistCloudConfig();
+        loadCloudFormFromState();
+        showToast("تم حفظ المفتاح على جهازك ✅", "success");
+      };
+
+      function githubPutCatalog(attempt) {
+        const info = getRepoInfo();
+        if (!info) return Promise.reject(new Error("no-repo"));
+        const api = "https://api.github.com/repos/" + info.owner + "/" + info.repo + "/contents/" + CATALOG_FILE;
+        const auth = {
+          "Authorization": "Bearer " + state.cloudConfig.token,
+          "Accept": "application/vnd.github+json"
+        };
+
+        return fetch(api + "?t=" + Date.now(), { headers: auth, cache: "no-store" })
+          .then(function (res) {
+            if (res.status === 404) return null;
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (file) {
+            const body = {
+              message: "تحديث الأصناف والأسعار",
+              content: utf8ToBase64(JSON.stringify(buildCatalogPayload()))
+            };
+            if (file && file.sha) body.sha = file.sha;
+            return fetch(api, {
+              method: "PUT",
+              headers: Object.assign({ "Content-Type": "application/json" }, auth),
+              body: JSON.stringify(body)
+            });
+          })
+          .then(function (res) {
+            if ((res.status === 409 || res.status === 422) && attempt < 2) {
+              return githubPutCatalog(attempt + 1);
+            }
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          });
+      }
+
+      window.pushCatalogToCloud = function () {
+        if (!state.cloudConfig.token) {
+          showToast("حط مفتاح GitHub في الإعدادات الأول", "error");
+          return Promise.resolve();
+        }
+        if (!getRepoInfo()) {
+          showToast("اكتب اسم الريبو بالشكل owner/repo", "error");
+          return Promise.resolve();
+        }
+        setCloudStatus("جاري نشر الأصناف للزبائن...");
+        pushChain = pushChain.then(function () {
+          return githubPutCatalog(1);
+        }).then(function () {
+          safeWriteJson(STORAGE_KEYS.pendingPush, false);
+          setCloudStatus("تم النشر بنجاح: " + new Date().toLocaleTimeString("ar-EG") + " (يظهر للزبائن خلال دقيقة تقريباً)");
+          showToast("تم نشر الأصناف للزبائن ✅", "success");
+        }).catch(function (err) {
+          const msg = String(err && err.message || "");
+          setCloudStatus("تعذر النشر (" + msg + "). تأكد من المفتاح وصلاحية Contents: Read and write.");
+          showToast("تعذر نشر الأصناف للزبائن، راجع المفتاح في الإعدادات", "error");
+        });
+        return pushChain;
+      };
+
+      // نشر تلقائي بعد أي تعديل من الإدارة
+      function autoPushCatalog() {
+        if (!state.cloudConfig.token) {
+          if (state.isAdminLoggedIn) {
+            showToast("التعديل اتحفظ على جهازك بس. حط مفتاح GitHub من الإعدادات عشان يظهر للزبائن", "info");
+          }
+          return;
+        }
+        safeWriteJson(STORAGE_KEYS.pendingPush, true);
+        if (pushTimer) clearTimeout(pushTimer);
+        pushTimer = setTimeout(function () { window.pushCatalogToCloud(); }, 1200);
+      }
+
+      window.pullCatalogFromCloud = function (showFeedback) {
+        fetch(CATALOG_FILE + "?t=" + Date.now(), { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            const payload = (data && data.catalog) || data;
+            if (!payload || !Array.isArray(payload.products)) throw new Error("bad-data");
+
+            if (payload.orderPublicKey && !safeReadJson(STORAGE_KEYS.orderPriv, null)) {
+              state.orderPublicKey = payload.orderPublicKey;
+              safeWriteJson(STORAGE_KEYS.orderPub, payload.orderPublicKey);
+            }
+
+            const costMap = {};
+            state.products.forEach(function (p) { costMap[p.id] = Number(p.costPrice) || 0; });
+
+            if (payload.products.length === 0) {
+              state.products = [];
+            } else {
+              state.products = normalizeProductsList(payload.products.map(function (p) {
+                return Object.assign({}, p, {
+                  costPrice: p.costPrice != null ? p.costPrice : (costMap[p.id] || 0)
+                });
+              }));
+            }
+            persistProducts();
+            renderStoreGrid();
+            renderAdminProductsTable();
+            renderSalesReport();
+            setCloudStatus("تم سحب آخر نسخة: " + new Date().toLocaleTimeString("ar-EG"));
+            if (showFeedback) showToast("تم تحديث الأصناف والأسعار ✅", "success");
+          })
+          .catch(function () {
+            if (showFeedback) showToast("لسه مفيش أصناف منشورة، انشر الأصناف الأول من جهاز الإدارة", "error");
+          });
+      };
+
+      // --- ماسح / مدخل الباركود ---
+      window.openBarcodeScanner = function (context) {
+        state.scannerContext = context || "store-lookup";
+        const modal = document.getElementById("barcode-scanner-modal");
+        const input = document.getElementById("manual-barcode-input");
+        if (modal) modal.classList.remove("hidden");
+        if (input) {
+          input.value = "";
+          setTimeout(function () { input.focus(); }, 60);
+        }
+        startCameraBarcodeLoop();
+      };
+
+      function stopCameraBarcodeLoop() {
+        if (state.scannerAnimFrame) {
+          cancelAnimationFrame(state.scannerAnimFrame);
+          state.scannerAnimFrame = null;
+        }
+        if (state.scannerStream) {
+          state.scannerStream.getTracks().forEach(function (t) { t.stop(); });
+          state.scannerStream = null;
+        }
+      }
+
+      window.closeBarcodeScanner = function () {
+        stopCameraBarcodeLoop();
+        const modal = document.getElementById("barcode-scanner-modal");
+        if (modal) modal.classList.add("hidden");
+      };
+
+      function startCameraBarcodeLoop() {
+        const video = document.getElementById("scanner-video-element");
+        const hint = document.getElementById("scanner-camera-hint");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !video) {
+          if (hint) hint.textContent = "الكاميرا غير متاحة؛ أدخل رقم الباركود يدوياً بالأسفل.";
+          return;
+        }
+
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+          .then(function (stream) {
+            state.scannerStream = stream;
+            video.srcObject = stream;
+            video.play().catch(function () {});
+
+            if ("BarcodeDetector" in window) {
+              const detector = new window.BarcodeDetector({
+                formats: ["ean_13", "ean_8", "code_128", "code_39", "upc_a", "upc_e", "qr_code"]
+              });
+
+              const scanTick = function () {
+                if (!state.scannerStream) return;
+                detector.detect(video).then(function (codes) {
+                  if (codes && codes.length > 0 && codes[0].rawValue) {
+                    const codeVal = String(codes[0].rawValue).trim();
+                    const manualInput = document.getElementById("manual-barcode-input");
+                    if (manualInput) manualInput.value = codeVal;
+                    applyScannedBarcode();
+                    return;
+                  }
+                  state.scannerAnimFrame = requestAnimationFrame(scanTick);
+                }).catch(function () {
+                  state.scannerAnimFrame = requestAnimationFrame(scanTick);
+                });
+              };
+              state.scannerAnimFrame = requestAnimationFrame(scanTick);
+            }
+          })
+          .catch(function () {
+            if (hint) hint.textContent = "تعذر تشغيل الكاميرا؛ يمكنك كتابة رقم الباركود بالأسفل.";
+          });
+      }
+
+      window.applyScannedBarcode = function () {
+        const input = document.getElementById("manual-barcode-input");
+        const code = (input ? input.value : "").trim();
+        if (!code) {
+          showToast("أدخل رقم الباركود أولاً", "error");
+          return;
+        }
+
+        window.closeBarcodeScanner();
+
+        if (state.scannerContext === "product-form") {
+          const formBarcode = document.getElementById("edit-prod-barcode");
+          if (formBarcode) formBarcode.value = code;
+          showToast("تم تعيين الباركود: " + code, "success");
+          return;
+        }
+
+        if (state.scannerContext === "admin-search") {
+          const adminSearch = document.getElementById("admin-product-search");
+          if (adminSearch) adminSearch.value = code;
+          renderAdminProductsTable();
+          return;
+        }
+
+        const storeSearch = document.getElementById("store-search-input");
+        if (storeSearch) storeSearch.value = code;
+        state.activeCategory = "الكل";
+        renderCategoryPills();
+        renderStoreGrid();
+
+        const found = state.products.find(function (p) {
+          return String(p.barcode || "").trim() === code;
+        });
+        if (found) {
+          showToast("تم العثور على المنتج: " + found.name, "success");
+        } else {
+          showToast("تم البحث بالباركود: " + code, "info");
+        }
+      };
+
+      // --- مشاركة الرابط ---
+      window.shareStoreLink = function () {
+        const url = window.location.href;
+        if (navigator.share) {
+          navigator.share({
+            title: "سوبر ماركت أبو زياد غانم",
+            text: "اطلب احتياجاتك من سوبر ماركت أبو زياد غانم أونلاين الآن!",
+            url: url
+          }).catch(function () {});
+          return;
+        }
+
+        try {
+          const temp = document.createElement("textarea");
+          temp.value = url;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+          showToast("تم نسخ رابط سوبر ماركت أبو زياد غانم لمشاركته ✅", "success");
+        } catch (err) {
+          showToast("الرابط جاهز في شريط العنوان", "info");
+        }
+      };
+
+      // تهيئة التطبيق عند التحميل
+      persistProducts();
+      updateHeaderBadges();
+      renderCategoryPills();
+      renderRechargeNetworks();
+      renderStoreGrid();
+      renderAdminProductsTable();
+      renderSalesReport();
+      renderAdminOrdersList();
+      loadCloudFormFromState();
+
+      // الزبون دايماً يسحب آخر أصناف منشورة. جهاز الإدارة لو فيه تعديل لسه ما اتنشرش بينشره الأول.
+      if (state.cloudConfig.token && safeReadJson(STORAGE_KEYS.pendingPush, false)) {
+        window.pushCatalogToCloud();
+      } else {
+        window.pullCatalogFromCloud(false);
+      }
+
+      pollIncomingOrders(false);
+      setInterval(function () { pollIncomingOrders(false); }, 45000);
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden || state.isAdminLoggedIn) return;
+        if (safeReadJson(STORAGE_KEYS.pendingPush, false)) return;
+        window.pullCatalogFromCloud(false);
+      });
+    })();
+  </script>
+</body>
+</html>
